@@ -13,7 +13,15 @@ import {
   MAX_OPTIONS, MAX_SHORTCUTS, SHORTCUT_THRESHOLD,
   type Context, type LogEntry, type MenuNode, type ScanOption,
 } from "@/contracts";
-import { childrenOf, shortcutLabel } from "./menu";
+import { childrenOf, findNode, shortcutLabel } from "./menu";
+
+/** "More…" pages: level id "drink#more7" = drink's children from index 7 on. */
+const MORE = "#more";
+export function parseMore(level: string | null): { base: string; start: number } | null {
+  const i = level?.lastIndexOf(MORE) ?? -1;
+  if (!level || i < 0) return null;
+  return { base: level.slice(0, i), start: Number(level.slice(i + MORE.length)) || 0 };
+}
 
 export const TUNING = {
   DECAY_DAYS: 7,
@@ -93,13 +101,24 @@ export function buildMenuOptions(
   const adaptive = opts.adaptive ?? true;
   const out: ScanOption[] = [];
   if (!parentId && adaptive) {
-    for (const sc of shortcuts(logs, ctx, now)) {
+    // only leaves that still exist (a removed custom item can still be in the history)
+    for (const sc of shortcuts(logs, ctx, now).filter((x) => findNode(menu, x.id))) {
       out.push({ key: `sc:${sc.id}`, kind: "shortcut", label: shortcutLabel(menu, sc.id), nodeId: sc.id });
     }
   }
-  for (const n of rankedChildren(menu, parentId, logs, ctx, now, adaptive)) {
-    if (out.length >= MAX_OPTIONS) break;
+  // Too many children (personal items added)? Show the best ones plus "More…" instead of silently cutting.
+  const more = parseMore(parentId);
+  const base = more ? more.base : parentId;
+  const start = more?.start ?? 0;
+  const kids = rankedChildren(menu, base, logs, ctx, now, adaptive).slice(start);
+  const room = MAX_OPTIONS - out.length;
+  const overflow = base !== null && kids.length > room;
+  for (const n of overflow ? kids.slice(0, room - 1) : kids.slice(0, room)) {
     out.push({ key: n.id, kind: n.children ? "category" : "leaf", label: n.label, nodeId: n.id });
+  }
+  if (overflow) {
+    const next = `${base}${MORE}${start + room - 1}`;
+    out.push({ key: next, kind: "category", label: "More…", nodeId: next });
   }
   if (opts.withBack ?? true) out.push({ key: "back", kind: "back", label: "Back" });
   return out;

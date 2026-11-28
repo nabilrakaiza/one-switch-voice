@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { KnowledgeAction, KnowledgeResponse } from "@/contracts";
+import type { CustomCategory, KnowledgeAction, KnowledgeResponse } from "@/contracts";
+import { CUSTOM_CATEGORIES, categoryInfo, itemFromText } from "@/lib/customItems";
 import { SLOT_FIELDS, slotValue } from "@/lib/slots";
 
 /** Phone page (open from the QR code): anyone around the person can add knowledge while the app runs. */
@@ -10,6 +11,8 @@ export default function Add() {
   const [person, setPerson] = useState({ name: "", relation: "" });
   const [slotKey, setSlotKey] = useState(SLOT_FIELDS[0].key);
   const [slotVal, setSlotVal] = useState("");
+  const [itemCat, setItemCat] = useState<CustomCategory>("drink");
+  const [itemText, setItemText] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -61,7 +64,21 @@ export default function Add() {
           <button className={btn} disabled={busy || !fact.trim()} onClick={() => send({ action: "addFact", text: fact }, () => setFact(""))}>
             {busy ? "Saving…" : "Add"}
           </button>
-          <p className="text-xs text-zinc-500">If it changes a favourite (like their usual drink), the menu sentence updates too.</p>
+          <p className="text-xs text-zinc-500">If it&apos;s about a favourite (&quot;loves Milo&quot;, &quot;prefers teh tarik now&quot;), the menu updates too.</p>
+        </section>
+
+        <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow">
+          <h2 className="text-lg font-semibold">Add a favourite</h2>
+          <p className="-mt-2 text-xs text-zinc-500">It becomes its own option in the menu.</p>
+          <select className={input} value={itemCat} onChange={(e) => setItemCat(e.target.value as CustomCategory)}>
+            {CUSTOM_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+          <input className={input} value={itemText} onChange={(e) => setItemText(e.target.value)}
+            placeholder={`${categoryInfo(itemCat).prompt}, e.g. ${categoryInfo(itemCat).example}`} />
+          {itemText.trim() && <p className="text-sm text-zinc-600">Will say: <b>&ldquo;{itemFromText(itemCat, itemText).utterance}&rdquo;</b></p>}
+          <button className={btn} disabled={busy || !itemText.trim()} onClick={() => send({ action: "addItem", category: itemCat, label: itemText }, () => setItemText(""))}>
+            Add favourite
+          </button>
         </section>
 
         <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow">
@@ -74,7 +91,7 @@ export default function Add() {
         </section>
 
         <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow">
-          <h2 className="text-lg font-semibold">Change a favourite</h2>
+          <h2 className="text-lg font-semibold">Change a usual</h2>
           <select className={input} value={slotKey} onChange={(e) => { setSlotKey(e.target.value); setSlotVal(""); }}>
             {SLOT_FIELDS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
           </select>
@@ -89,13 +106,20 @@ export default function Add() {
         {p && (
           <section className="flex flex-col gap-2 rounded-3xl bg-white p-5 shadow">
             <h2 className="text-lg font-semibold">What the app knows</h2>
-            <p className="text-xs text-zinc-500">{p.people.length} people · {p.facts.length} facts. Newest first, tap ✕ to remove.</p>
+            <p className="text-xs text-zinc-500">{p.people.length} people · {(p.items ?? []).length} favourites · {p.facts.length} facts. Tap ✕ to remove.</p>
             <ul className="flex flex-col divide-y">
               {p.people.map((x) => (
                 <li key={x.id} className="flex items-center gap-2 py-2">
                   <span className="flex-1"><b>{x.name}</b> <span className="text-zinc-500">· {x.relation}</span></span>
                   <button aria-label={`Remove ${x.name}`} className="rounded-lg px-3 py-1 text-zinc-400 hover:bg-zinc-100" disabled={busy}
                     onClick={() => send({ action: "removePerson", id: x.id })}>✕</button>
+                </li>
+              ))}
+              {[...(p.items ?? [])].reverse().map((it) => (
+                <li key={it.id} className="flex items-center gap-2 py-2">
+                  <span className="flex-1 text-sm"><span className="mr-1 rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800">{categoryInfo(it.category).label}</span> {it.label}</span>
+                  <button aria-label={`Remove ${it.label}`} className="rounded-lg px-3 py-1 text-zinc-400 hover:bg-zinc-100" disabled={busy}
+                    onClick={() => send({ action: "removeItem", id: it.id })}>✕</button>
                 </li>
               ))}
               {[...p.facts].reverse().slice(0, 12).map((f) => (

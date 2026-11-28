@@ -6,7 +6,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Knowledge, KnowledgeAction, Persona, PersonaFact } from "@/contracts";
+import type { CustomItem, Knowledge, KnowledgeAction, Persona, PersonaFact } from "@/contracts";
+import { categoryInfo, isCategory, itemFromText, itemId } from "@/lib/customItems";
 import demoJson from "@/data/persona.json";
 import { SLOT_FIELDS, SLOT_KEYS, withSlot } from "@/lib/slots";
 
@@ -15,7 +16,7 @@ export const DEMO_PERSONA = demoJson as Persona;
 const DIR = process.env.KNOWLEDGE_DIR || path.join(process.cwd(), ".data");
 const FILE = path.join(DIR, "knowledge.json");
 
-const LIMITS = { text: 300, name: 60, facts: 300, people: 40 };
+const LIMITS = { text: 300, name: 60, facts: 300, people: 40, items: 80 };
 
 const EMPTY: Knowledge = { persona: null, demo: false, profileId: "none", version: 0, updatedAt: new Date(0).toISOString() };
 
@@ -61,23 +62,44 @@ export function sanitizePersona(p: Partial<Persona> | undefined): Persona {
     const value = clean(f?.slot?.value, LIMITS.text);
     return [{ id: clean(f?.id, 40) || newId("f"), text, ...(key && value ? { slot: { key, value } } : {}), ...(f?.tags ? { tags: f.tags.slice(0, 5) } : {}) }];
   });
+  const items = sanitizeItems(p?.items ?? []);
   return {
     name,
     summary: clean(p?.summary, 600) || `${name} cannot speak and uses one switch to talk.`,
     styleNotes: clean(p?.styleNotes, 400) || "Short and polite.",
     people,
     facts,
+    ...(items.length ? { items } : {}),
   };
 }
 
-/** Optional hook to turn a free-text fact into a favourite update (set by the route, uses the LLM). */
-export type SlotDetector = (text: string, persona: Persona) => Promise<{ key: string; value: string } | null>;
+/** Valid category, non-empty label, unique ids (same thing twice in one category = one item). */
+function sanitizeItems(raw: Partial<CustomItem>[]): CustomItem[] {
+  const seen = new Set<string>();
+  return raw.slice(0, LIMITS.items).flatMap((r) => {
+    if (!isCategory(r?.category)) return [];
+    const label = clean(r.label, LIMITS.name);
+    const utterance = clean(r.utterance, LIMITS.text);
+    if (!label || !utterance) return [];
+    const id = itemId(r.category, label);
+    if (seen.has(id)) return [];
+    seen.add(id);
+    return [{ id, category: r.category, label, utterance }];
+  });
+}
+
+/** Optional hook (set by the route, uses the LLM): does a free-text note change a usual, or add a new favourite? */
+export type NoteDetector = (text: string, persona: Persona) => Promise<
+  | { kind: "slot"; key: string; value: string }
+  | { kind: "item"; category: CustomItem["category"]; text: string }
+  | null
+>;
 
 /** Apply one change. Changes run one at a time and are saved before the call returns. */
-export function applyAction(a: KnowledgeAction, detectSlot?: SlotDetector): Promise<Knowledge> {
+export function applyAction(a: KnowledgeAction, detect?: NoteDetector): Promise<Knowledge> {
   const run = state.lock.then(async () => {
     const k = await getKnowledge();
-    const next = await reduce(k, a, detectSlot);
+    const next = await reduce(k, a, detect);
     next.version = k.version + 1;
     next.updatedAt = new Date().toISOString();
     await mkdir(DIR, { recursive: true });
@@ -91,7 +113,7 @@ export function applyAction(a: KnowledgeAction, detectSlot?: SlotDetector): Prom
   return run;
 }
 
-async function reduce(k: Knowledge, a: KnowledgeAction, detectSlot?: SlotDetector): Promise<Knowledge> {
+async function reduce(k: Knowledge, a: KnowledgeAction, detect?: NoteDetector): Promise<Knowledge> {
   switch (a.action) {
     case "setup": {
       const persona = sanitizePersona(a.persona);
@@ -116,7 +138,11 @@ async function reduce(k: Knowledge, a: KnowledgeAction, detectSlot?: SlotDetecto
       const text = clean(a.text, LIMITS.text);
       if (!text) throw new KnowledgeError("Type something first.");
       if (p.facts.length >= LIMITS.facts) throw new KnowledgeError("Too many facts.");
-      const slot = detectSlot ? await detectSlot(text, p).catch(() => null) : null;
+      const found = detect ? await detect(text, p).catch(() => null) : null;
+      if (found?.kind === "item" && isCategory(found.category) && clean(found.text, LIMITS.name)) {
+        return addItem(k, p, found.category, found.text, undefined, `from note: "${text}"`);
+      }
+      const slot = found?.kind === "slot" ? found : null;
       if (slot && SLOT_KEYS.has(slot.key) && clean(slot.value, LIMITS.text)) {
         const label = SLOT_FIELDS.find((f) => f.key === slot.key)!.label;
         return {
@@ -146,6 +172,15 @@ async function reduce(k: Knowledge, a: KnowledgeAction, detectSlot?: SlotDetecto
       const relation = clean(a.relation, LIMITS.text) || "someone they know";
       return { ...k, persona: { ...p, people: [...p.people, { id, name, relation }] }, lastChange: `Added ${name} (${relation})` };
     }
+    case "addItem": {
+      if (!isCategory(a.category)) throw new KnowledgeError("Pick a category.");
+      if (!clean(a.label, LIMITS.name)) throw new KnowledgeError("Type the favourite first.");
+      return addItem(k, p, a.category, a.label, a.utterance);
+    }
+    case "removeItem": {
+      const it = p.items?.find((x) => x.id === a.id);
+      return { ...k, persona: { ...p, items: (p.items ?? []).filter((x) => x.id !== a.id) }, lastChange: it ? `Removed ${it.label}` : k.lastChange };
+    }
     case "removeFact": {
       const f = p.facts.find((x) => x.id === a.id);
       return { ...k, persona: { ...p, facts: p.facts.filter((x) => x.id !== a.id) }, lastChange: f ? `Removed: "${f.text}"` : k.lastChange };
@@ -156,4 +191,18 @@ async function reduce(k: Knowledge, a: KnowledgeAction, detectSlot?: SlotDetecto
     }
   }
   throw new KnowledgeError("Unknown action.");
+}
+
+function addItem(k: Knowledge, p: Persona, category: CustomItem["category"], text: string, utterance?: string, why?: string): Knowledge {
+  const items = p.items ?? [];
+  if (items.length >= LIMITS.items) throw new KnowledgeError("Too many favourites.");
+  const { label, utterance: said } = itemFromText(category, clean(text, LIMITS.text), clean(utterance, LIMITS.text) || undefined);
+  const item: CustomItem = { id: itemId(category, label), category, label: clean(label, LIMITS.name), utterance: clean(said, LIMITS.text) };
+  const rest = items.filter((x) => x.id !== item.id); // same thing again = update it
+  const where = categoryInfo(category).label;
+  return {
+    ...k,
+    persona: { ...p, items: [...rest, item] },
+    lastChange: `Added to ${where}: ${item.label}${why ? ` (${why})` : ""}`,
+  };
 }

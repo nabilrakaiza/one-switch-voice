@@ -66,7 +66,9 @@ export function fillSlots(utterance: string, persona: Persona): string {
 export function shortcutLabel(menu: MenuNode[], leafId: string): string {
   const leaf = findNode(menu, leafId);
   const parts = leafId.split(".");
-  const parent = parts.length > 1 ? findNode(menu, parts.slice(0, -1).join(".")) : undefined;
+  // nearest existing ancestor ("drink.my.milo" -> "drink", since "drink.my" isn't a menu node)
+  let parent: MenuNode | undefined;
+  for (let i = parts.length - 1; i > 0 && !parent; i--) parent = findNode(menu, parts.slice(0, i).join("."));
   if (!leaf) return leafId;
   return parent ? `${parent.label}: ${leaf.label}?` : `${leaf.label}?`;
 }
