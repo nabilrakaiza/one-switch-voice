@@ -5,7 +5,11 @@ import menuJson from "@/data/menu.json";
 import seedLogsJson from "@/data/logs.json";
 import { Scanner } from "@/components/Scanner";
 import { AddKnowledgeQr } from "@/components/AddKnowledgeQr";
-import { buildMenuOptions, leafProbabilities, parseMore } from "@/lib/ranking";
+import { VirtualDevice } from "@/components/VirtualDevice";
+import { ProfileCard } from "@/components/ProfileCard";
+import { getVirtualDevice } from "@/lib/virtualDevice";
+import { letterCost } from "@/lib/letterCost";
+import { buildMenuOptions, leafProbabilities, parseMore, shortcuts } from "@/lib/ranking";
 import { menuWithItems } from "@/lib/customItems";
 import { fillSlots, findNode, localIso, makeContext, pathTo, shortcutLabel } from "@/lib/menu";
 import { getDeviceLink, type LinkStatus } from "@/lib/device";
@@ -21,6 +25,9 @@ const KNOWLEDGE_POLL_MS = 3000;
 type Mode = "idle" | "send" | "reply" | "spell" | "busy";
 type SpellView = "main" | "edit" | number; // number = open letter row
 type Turn = { who: "partner" | "me"; text: string };
+type History = "week" | "day1"; // demo: start from a week of history, or as a brand-new user
+type Learned = { at: string; label: string; context: string; before: number; after: number; becameShortcut: boolean };
+type View = "demo" | "user"; // demo = presenter layout with the simulated device; user = what the user's tablet shows
 
 // Demo helper: pretend it's a different time of day so judges see the menu adapt.
 const TIME_PRESETS: [string, string][] = [
@@ -30,6 +37,10 @@ const TIME_PRESETS: [string, string][] = [
 
 export default function Home() {
   const link = useMemo(() => getDeviceLink(), []);
+  const virtual = useMemo(() => getVirtualDevice(), []);
+  const [view, setView] = useState<View>("demo");
+  useEffect(() => { if (localStorage.getItem("aac-view") === "user") setView("user"); }, []);
+  const switchView = (v: View) => { setView(v); try { localStorage.setItem("aac-view", v); } catch { /* ignore */ } };
 
   // ---------- live knowledge (set up on /setup, added to from /add on any phone) ----------
   const [know, setKnow] = useState<KnowledgeResponse | null>(null);
@@ -63,12 +74,30 @@ export default function Home() {
   const LS_KEY = logsKey(profileId);
 
   // ---------- data ----------
+  // Demo persona only: "week" = the simulated week of history + what was said here,
+  // "day1" = a brand-new user, only what was said here (kept in its own store).
+  // Any other profile only has its own history, so the toggle does not apply.
+  const [history, setHistory] = useState<History>("week");
+  useEffect(() => { if (localStorage.getItem("aac-history") === "day1") setHistory("day1"); }, []);
+  const day1 = !!know?.demo && history === "day1";
+  const storeKey = day1 ? `${LS_KEY}-day1` : LS_KEY;
   const [userLogs, setUserLogs] = useState<LogEntry[]>([]);
   useEffect(() => {
     if (!profileId) return;
-    try { setUserLogs(JSON.parse(localStorage.getItem(logsKey(profileId)) || "[]")); } catch { setUserLogs([]); }
-  }, [profileId]);
-  const logs = useMemo(() => [...(know?.demo ? SEED_LOGS : []), ...userLogs], [userLogs, know?.demo]);
+    try { setUserLogs(JSON.parse(localStorage.getItem(storeKey) || "[]")); } catch { setUserLogs([]); }
+  }, [profileId, storeKey]);
+  const logs = useMemo(() => [...(know?.demo && !day1 ? SEED_LOGS : []), ...userLogs], [userLogs, know?.demo, day1]);
+  const switchHistory = (h: History) => { setHistory(h); setLearned([]); try { localStorage.setItem("aac-history", h); } catch { /* ignore */ } };
+  const resetLogs = () => { localStorage.removeItem(storeKey); setUserLogs([]); setLearned([]); };
+
+  // what the ranking learned from each message said in this session
+  const [learned, setLearned] = useState<Learned[]>([]);
+  const [learnedToast, setLearnedToast] = useState<Learned | null>(null);
+  useEffect(() => {
+    if (!learnedToast) return;
+    const id = setTimeout(() => setLearnedToast(null), 5000);
+    return () => clearTimeout(id);
+  }, [learnedToast]);
 
   // ---------- settings ----------
   const [partner, setPartner] = useState<string | null>(null);
@@ -158,7 +187,7 @@ export default function Home() {
   const addLog = (entry: LogEntry) => {
     setUserLogs((prev) => {
       const next = [...prev, entry];
-      try { localStorage.setItem(LS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
@@ -167,10 +196,30 @@ export default function Home() {
     const m = metrics.current;
     const ms = Date.now() - m.start;
     const d = now();
-    addLog({
-      id: crypto.randomUUID(), ts: localIso(d), mode: logMode, context: ctx(), path,
+    const c = ctx();
+    const entry: LogEntry = {
+      id: crypto.randomUUID(), ts: localIso(d), mode: logMode, context: c, path,
       partnerSaid: said, text, steps: m.steps, presses: m.presses, durationMs: ms,
-    });
+    };
+    addLog(entry);
+    // How much more likely is this message the next time the menu opens (same time and partner,
+    // and this message as the previous request), before vs after learning from it?
+    const leaf = path[path.length - 1];
+    if (logMode === "send" && leaf) {
+      const next = { ...c, prevIntent: leaf };
+      const p = (L: LogEntry[]) => leafProbabilities(L, next, d).find((x) => x.id === leaf)?.p ?? 0;
+      const isShortcut = (L: LogEntry[]) => shortcuts(L, next, d).some((x) => x.id === leaf);
+      const who = persona.people.find((x) => x.id === c.partner)?.name;
+      const item: Learned = {
+        at: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        label: shortcutLabel(fullMenu, leaf).replace(/\?$/, ""),
+        context: `${c.timeBucket}${who ? `, with ${who}` : ""}`,
+        before: p(logs), after: p([...logs, entry]),
+        becameShortcut: !isShortcut(logs) && isShortcut([...logs, entry]),
+      };
+      setLearned((l) => [item, ...l].slice(0, 20));
+      setLearnedToast(item);
+    }
     setTurns((t) => [...t, { who: "me" as const, text }].slice(-12));
     setLastMsg({ text, steps: m.steps, presses: m.presses, ms });
     if (listeningRef.current) recRef.current?.stop();          // don't transcribe our own voice
@@ -399,9 +448,9 @@ export default function Home() {
   useEffect(() => {
     const offE = link.onEvent((e) => eventRef.current(e));
     const offS = link.onStatus(setStatus);
-    const offK = link.attachKeyboard();
+    const offK = virtual.attachKeyboard();
     return () => { offE(); offS(); offK(); };
-  }, [link]);
+  }, [link, virtual]);
 
   const toggleListening = () => {
     if (!recRef.current) {
@@ -425,6 +474,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [logs, now, partner, mode, mounted, fullMenu],
   );
+  const [setupOpen, setSetupOpen] = useState(false);
   const crumbLevel = parseMore(level)?.base ?? level;
   const crumbs = crumbLevel
     ? pathTo(fullMenu, crumbLevel).map((id) => findNode(fullMenu, id)?.label).join(" › ") + (crumbLevel !== level ? " › More" : "")
@@ -434,19 +484,176 @@ export default function Home() {
     return <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-xl text-zinc-500">Loading…</div>;
   }
 
-  return (
-    <div className="min-h-screen bg-zinc-100 text-zinc-900">
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-emerald-700 px-6 py-3 text-lg text-white shadow-xl">
-          ✓ {toast}
+  // "Why this order": the context the ranking uses right now
+  const ctxNow = mounted ? now() : null;
+  const partnerInfo = persona.people.find((p) => p.id === partner);
+  const prevLabel = prevIntent.current ? pathTo(fullMenu, prevIntent.current).map((id) => findNode(fullMenu, id)?.label).join(" › ") : null;
+  const chips = ctxNow ? [
+    `${ctxNow.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${makeContext(ctxNow, null, null).timeBucket}`,
+    partnerInfo ? `with ${partnerInfo.name}` : "with someone new",
+    ...(prevLabel ? [`after: ${prevLabel}`] : []),
+  ] : [];
+
+  // speed vs letter-by-letter scanning, at the current scan speed
+  const lettersSec = lastMsg ? (letterCost(lastMsg.text).steps * scanMs) / 1000 : 0;
+  const oursSec = lastMsg ? lastMsg.ms / 1000 : 0;
+
+  const demo = view === "demo";
+  const big = !demo;
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+  const learnedList = (
+    <ul className="flex flex-col gap-1 text-sm">
+      {learned.length === 0 && <li className="text-zinc-400">Nothing new yet. Say something and watch it learn.</li>}
+      {learned.map((l, i) => (
+        <li key={i} className="flex items-center gap-2">
+          <span className="w-12 shrink-0 text-xs text-zinc-400">{l.at}</span>
+          <span className="truncate"><b>{l.label}</b> <span className="text-zinc-500">· {l.context}</span></span>
+          <span className="ml-auto shrink-0 font-mono text-xs">
+            {pct(l.before)} → <b className="text-emerald-700">{pct(l.after)}</b>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const deviceSetup = (
+    <div className="flex flex-col gap-2">
+      <label className="text-xs text-zinc-500">Device ID (firmware)
+        <input className="mt-1 w-full rounded border px-2 py-1 text-sm text-zinc-900" value={deviceId} onChange={(e) => setDeviceId(e.target.value)} />
+      </label>
+      <button className="rounded bg-zinc-800 px-3 py-1 text-white" onClick={() => link.connectSerial()}>Connect by USB: {status.serial}</button>
+      <button className="rounded bg-zinc-800 px-3 py-1 text-white" onClick={() => link.connectMqtt(deviceId)}>Connect by WiFi (MQTT): {status.mqtt}</button>
+      {status.lastHello && <span className="text-xs text-emerald-700">device {status.lastHello}</span>}
+    </div>
+  );
+
+  // ---------- the user's screen (same in both views) ----------
+  const screen = (
+    <div className={demo ? "rounded-[2rem] border-[10px] border-zinc-900 bg-white p-6 shadow-xl" : "mx-auto w-full max-w-4xl p-8"}>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <h2 className={`font-semibold uppercase tracking-wide text-zinc-500 ${big ? "text-base" : "text-sm"}`}>
+          {mode === "idle" && "Ready"}
+          {mode === "send" && `I want to say… ${crumbs && "· " + crumbs}`}
+          {mode === "reply" && `Reply to: “${partnerSaid.current}”`}
+          {mode === "spell" && "Spelling"}
+          {mode === "busy" && "Working"}
+        </h2>
+        {mode === "send" && !level && (
+          <div className="ml-auto flex flex-wrap gap-1">
+            {chips.map((c) => <span key={c} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{c}</span>)}
+          </div>
+        )}
+      </div>
+
+      {mode === "idle" && (
+        <button onClick={() => link.emit({ ev: "select" })}
+          className={`flex w-full flex-col items-center justify-center rounded-2xl border-4 border-dashed border-zinc-300 text-zinc-500 hover:bg-zinc-50 ${big ? "h-96 text-5xl" : "h-72 text-3xl"}`}>
+          Press the switch to talk
+          <span className="mt-3 text-base">(or a partner can speak to me)</span>
+        </button>
+      )}
+      {mode === "busy" && (
+        <div className={`flex items-center justify-center text-center text-zinc-500 ${big ? "h-96 text-5xl" : "h-72 text-3xl"}`}>
+          <span className="animate-pulse">{busyText}</span>
         </div>
       )}
-      {/* ---------- top bar ---------- */}
+      {mode === "spell" && (
+        <div className="mb-4 min-h-16 rounded-2xl bg-zinc-900 px-5 py-4 font-mono text-3xl text-white">
+          {spellText}<span className="animate-pulse">_</span>
+        </div>
+      )}
+      {(mode === "send" || mode === "reply" || mode === "spell") && (
+        <Scanner options={options} highlight={hi} dwellMs={scanMs} big={big} onPick={(i) => { setHi(i); handleSelect(i); }} />
+      )}
+
+      {lastMsg && mode === "idle" && (
+        <div className={`mt-6 rounded-2xl bg-blue-50 px-6 py-4 text-blue-950 ${big ? "text-3xl" : "text-xl"}`}>
+          <span className="text-sm font-semibold uppercase tracking-wide text-blue-700">I said</span>
+          <p className="font-semibold">“{lastMsg.text}”</p>
+        </div>
+      )}
+    </div>
+  );
+
+  const knowledgeToast = toast && (
+    <div className="fixed top-20 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-sky-700 px-6 py-3 text-lg text-white shadow-xl">
+      ✓ {toast}
+    </div>
+  );
+
+  const helpBanner = help && (
+    <div className="flex items-center justify-between bg-red-600 px-6 py-4 text-2xl font-bold text-white">
+      <span className="animate-pulse">🚨 {persona.name} needs help</span>
+      <button className="rounded-lg bg-white px-4 py-2 text-lg text-red-700" onClick={clearHelp}>I&apos;m here (clear)</button>
+    </div>
+  );
+
+  const micButton = (
+    <button onClick={toggleListening}
+      className={`rounded-full px-3 py-1 text-sm text-white ${listening ? "bg-emerald-600" : "bg-zinc-500"}`}>
+      🎤 {listening ? "Listening" : "Mic off"}
+    </button>
+  );
+
+  // ---------- user view: only what the user's own tablet would show ----------
+  if (!demo) {
+    return (
+      <div className="flex min-h-screen flex-col bg-zinc-100 text-zinc-900">
+        <header className="flex items-center gap-3 bg-white px-6 py-3 text-sm shadow-sm">
+          <span className="text-lg font-bold">{persona.name}</span>
+          {chips.slice(0, 2).map((c) => <span key={c} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600">{c}</span>)}
+          <div className="ml-auto flex items-center gap-3">
+            {interim && <span className="italic text-zinc-500">{interim}…</span>}
+            {micButton}
+            <button className="rounded-full border px-3 py-1 text-zinc-600 hover:bg-zinc-50" onClick={() => setSetupOpen(true)}>Profile &amp; setup</button>
+            <button className="rounded-full border px-3 py-1 text-zinc-600 hover:bg-zinc-50" onClick={() => switchView("demo")}>Demo view</button>
+          </div>
+        </header>
+        {helpBanner}
+        {knowledgeToast}
+        <main className="flex flex-1 items-start">{screen}</main>
+
+        {/* for family / carers: what it knows, what it learned, and pairing the switch */}
+        {setupOpen && (
+          <div className="fixed inset-0 z-30 overflow-auto bg-black/40 p-6" onClick={() => setSetupOpen(false)}>
+            <div className="mx-auto flex max-w-3xl flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between text-white">
+                <h2 className="text-xl font-bold">Profile &amp; setup <span className="font-normal text-white/70">for family and carers</span></h2>
+                <div className="flex items-center gap-2">
+                  <AddKnowledgeQr lanUrl={know.lanUrl ?? null} />
+                  <a className="rounded-full bg-white/90 px-4 py-1 text-zinc-900" href="/setup">Edit profile</a>
+                  <button className="rounded-full bg-white px-4 py-1 text-zinc-900" onClick={() => setSetupOpen(false)}>Done</button>
+                </div>
+              </div>
+              <ProfileCard persona={persona} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl bg-white p-4 shadow">
+                  <h3 className="mb-1 font-semibold">Learned recently</h3>
+                  <p className="mb-2 text-xs text-zinc-500">How likely each message is next time, in the same situation.</p>
+                  {learnedList}
+                </div>
+                <div className="rounded-2xl bg-white p-4 shadow">
+                  <h3 className="mb-2 font-semibold">Switch</h3>
+                  {deviceSetup}
+                  <p className="mt-2 text-xs text-zinc-500">Tap = select · hold 1.5 s = back · hold 4 s = help alarm</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ---------- demo view: the user's screen + the simulated device + what the AI is doing ----------
+  return (
+    <div className="min-h-screen bg-zinc-100 text-zinc-900">
       <header className="flex flex-wrap items-center gap-3 border-b bg-white px-6 py-3 text-sm">
-        <span className="text-lg font-bold">One-switch talker</span>
-        <span className="text-zinc-500">for {persona.name}{know?.demo && " (demo)"}</span>
+        <span className="text-lg font-bold">One-Switch Voice</span>
+        <span className="text-zinc-500">demo · user: {persona.name}{know.demo && " (sample profile)"}</span>
         <a className="rounded border px-2 py-1 text-zinc-600 hover:bg-zinc-50" href="/setup">Edit setup</a>
-        <AddKnowledgeQr lanUrl={know?.lanUrl ?? null} />
+        <AddKnowledgeQr lanUrl={know.lanUrl ?? null} />
         <label className="ml-4">Talking with{" "}
           <select className="rounded border px-2 py-1" value={partner ?? ""} onChange={(e) => setPartner(e.target.value || null)}>
             <option value="">Unknown</option>
@@ -458,107 +665,108 @@ export default function Home() {
             {TIME_PRESETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <label>Scan{" "}
-          <input type="range" min={600} max={2000} step={100} value={scanMs} onChange={(e) => setScanMs(+e.target.value)} />{" "}
-          {(scanMs / 1000).toFixed(1)}s
-        </label>
+        {know.demo && <div className="flex overflow-hidden rounded-full border text-xs">
+          {([["day1", "Day 1 (new user)"], ["week", "After 1 week"]] as [History, string][]).map(([h, l]) => (
+            <button key={h} onClick={() => switchHistory(h)}
+              className={`px-3 py-1 ${history === h ? "bg-amber-500 font-semibold text-white" : "bg-white text-zinc-600 hover:bg-zinc-50"}`}>{l}</button>
+          ))}
+        </div>}
         <label className="flex items-center gap-1">
-          <input type="checkbox" checked={useLlmPhrasing} onChange={(e) => setUseLlmPhrasing(e.target.checked)} /> LLM phrasing
+          <input type="checkbox" checked={useLlmPhrasing} onChange={(e) => setUseLlmPhrasing(e.target.checked)} /> AI phrasing
         </label>
         <div className="ml-auto flex items-center gap-2">
-          <input className="w-24 rounded border px-2 py-1" value={deviceId} onChange={(e) => setDeviceId(e.target.value)} title="DEVICE_ID in firmware" />
-          <button className="rounded bg-zinc-800 px-3 py-1 text-white" onClick={() => link.connectMqtt(deviceId)}>
-            MQTT: {status.mqtt}
-          </button>
-          <button className="rounded bg-zinc-800 px-3 py-1 text-white" onClick={() => link.connectSerial()}>
-            USB: {status.serial}
-          </button>
-          {status.lastHello && <span className="text-xs text-emerald-700">device {status.lastHello}</span>}
+          <details className="relative">
+            <summary className="cursor-pointer list-none rounded border px-3 py-1 text-zinc-600">
+              Real device {status.serial === "on" || status.mqtt === "on" ? "●" : "○"}
+            </summary>
+            <div className="absolute right-0 z-10 mt-2 w-64 rounded-xl border bg-white p-3 shadow-lg">
+              {deviceSetup}
+            </div>
+          </details>
+          <button className="rounded-full bg-zinc-900 px-3 py-1 text-white" onClick={() => switchView("user")}>User view</button>
         </div>
       </header>
 
-      {help && (
-        <div className="flex items-center justify-between bg-red-600 px-6 py-4 text-2xl font-bold text-white">
-          <span>🚨 {persona.name} needs help</span>
-          <button className="rounded-lg bg-white px-4 py-2 text-lg text-red-700" onClick={clearHelp}>I&apos;m here (clear)</button>
+      {helpBanner}
+      {knowledgeToast}
+
+      {learnedToast && (
+        <div className="fixed bottom-6 left-20 z-20 max-w-md rounded-2xl bg-emerald-700 px-5 py-3 text-white shadow-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-200">Learned</p>
+          <p className="text-lg font-semibold">{learnedToast.label}</p>
+          <p className="text-sm">
+            Next time ({learnedToast.context}): {pct(learnedToast.before)} → <b>{pct(learnedToast.after)}</b>
+            {learnedToast.becameShortcut && " · now a shortcut at the top!"}
+          </p>
         </div>
       )}
 
-      <main className="grid gap-6 p-6 lg:grid-cols-[1fr_380px]">
-        {/* ---------- scanner ---------- */}
-        <section className="rounded-3xl bg-white p-6 shadow">
-          <div className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
-              {mode === "idle" && "Waiting"}
-              {mode === "send" && `I want to say… ${crumbs && "· " + crumbs}`}
-              {mode === "reply" && `Reply to: “${partnerSaid.current}”`}
-              {mode === "spell" && "Spelling"}
-              {mode === "busy" && "Working"}
-            </h2>
-            <span className="text-xs text-zinc-400">Space = press · Backspace = back · H = help</span>
-          </div>
-
-          {mode === "idle" && (
-            <button onClick={() => link.emit({ ev: "select" })}
-              className="flex h-72 w-full flex-col items-center justify-center rounded-2xl border-4 border-dashed border-zinc-300 text-3xl text-zinc-500 hover:bg-zinc-50">
-              Press the switch to talk
-              <span className="mt-2 text-base">(or a partner can speak / type on the right)</span>
-            </button>
-          )}
-          {mode === "busy" && <div className="flex h-72 items-center justify-center text-3xl text-zinc-500">{busyText}</div>}
-          {mode === "spell" && (
-            <div className="mb-4 min-h-16 rounded-2xl bg-zinc-900 px-5 py-4 font-mono text-3xl text-white">
-              {spellText}<span className="animate-pulse">_</span>
-            </div>
-          )}
-          {(mode === "send" || mode === "reply" || mode === "spell") && (
-            <Scanner options={options} highlight={hi} onPick={(i) => { setHi(i); handleSelect(i); }} />
-          )}
-
-          {lastMsg && (
-            <div className="mt-6 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-600">
-              Last said: <b className="text-zinc-900">“{lastMsg.text}”</b> · {lastMsg.steps} scan steps · {lastMsg.presses} presses · {(lastMsg.ms / 1000).toFixed(1)}s
-            </div>
-          )}
+      <main className="grid gap-6 p-6 lg:grid-cols-[1fr_400px]">
+        <section>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{persona.name}&apos;s screen</p>
+          {screen}
         </section>
 
-        {/* ---------- side panel ---------- */}
         <aside className="flex flex-col gap-4">
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-semibold">Partner</h3>
-              <button onClick={toggleListening}
-                className={`rounded-full px-3 py-1 text-sm text-white ${listening ? "bg-emerald-600" : "bg-zinc-500"}`}>
-                🎤 {listening ? "Listening" : "Mic off"}
-              </button>
-            </div>
-            {interim && <p className="mb-2 text-sm italic text-zinc-500">{interim}…</p>}
-            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { void onPartnerSaid(typed.trim()); setTyped(""); } }}>
-              <input className="w-full rounded border px-3 py-2" placeholder="Type what the partner said + Enter"
-                value={typed} onChange={(e) => setTyped(e.target.value)} />
-            </form>
-          </div>
+          <ProfileCard persona={persona} compact />
+          <VirtualDevice scanMs={scanMs} />
 
-          <div className="rounded-2xl bg-white p-4 shadow">
-            <h3 className="mb-2 font-semibold">Conversation</h3>
-            <ul className="flex max-h-56 flex-col gap-1 overflow-auto text-sm">
-              {turns.length === 0 && <li className="text-zinc-400">Nothing yet</li>}
-              {turns.map((t, i) => (
-                <li key={i} className={t.who === "me" ? "text-right text-blue-800" : "text-zinc-700"}>
-                  <b>{t.who === "me" ? persona.name : "Partner"}:</b> {t.text}
-                </li>
+          {lastMsg && (
+            <div className="rounded-2xl bg-white p-4 shadow">
+              <h3 className="mb-2 font-semibold">Last message</h3>
+              <p className="mb-3 text-sm">“{lastMsg.text}”</p>
+              {[
+                { name: "One-Switch Voice", sec: oursSec, c: "bg-amber-500", note: `${lastMsg.presses} presses` },
+                { name: "Letter-by-letter scanning", sec: lettersSec, c: "bg-zinc-400", note: "estimate" },
+              ].map((b) => (
+                <div key={b.name} className="mb-2">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-semibold">{b.name}</span>
+                    <span>{b.sec >= 90 ? `${(b.sec / 60).toFixed(1)} min` : `${b.sec.toFixed(1)} s`} · {b.note}</span>
+                  </div>
+                  <div className="h-3 rounded bg-zinc-100">
+                    <div className={`h-3 rounded ${b.c}`} style={{ width: `${Math.max(2, (b.sec / Math.max(oursSec, lettersSec)) * 100)}%` }} />
+                  </div>
+                </div>
               ))}
-            </ul>
-          </div>
+              {lettersSec > oursSec && <p className="text-sm font-semibold text-amber-700">{Math.round(lettersSec / Math.max(oursSec, 0.1))}× faster</p>}
+            </div>
+          )}
 
           <div className="rounded-2xl bg-white p-4 shadow">
-            <h3 className="mb-2 font-semibold">What {persona.name} probably wants now</h3>
+            <h3 className="font-semibold">Why this order</h3>
+            <div className="my-2 flex flex-wrap gap-1">
+              {chips.map((c) => <span key={c} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{c}</span>)}
+            </div>
             <ul className="text-sm">
               {predictions.map((p) => (
                 <li key={p.id} className="flex items-center gap-2">
                   <div className="h-2 rounded bg-amber-400" style={{ width: `${Math.round(p.p * 150)}px` }} />
                   <span>{shortcutLabel(fullMenu, p.id)}</span>
                   <span className="ml-auto text-zinc-400">{Math.round(p.p * 100)}%</span>
+                </li>
+              ))}
+              {predictions.length === 0 && <li className="text-zinc-400">No history yet: the menu uses its default order.</li>}
+            </ul>
+            <p className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-zinc-400">Learned this session</p>
+            {learnedList}
+          </div>
+
+          <div className="rounded-2xl bg-white p-4 shadow">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="font-semibold">Partner</h3>
+              {micButton}
+            </div>
+            {interim && <p className="mb-2 text-sm italic text-zinc-500">{interim}…</p>}
+            <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { void onPartnerSaid(typed.trim()); setTyped(""); } }}>
+              <input className="w-full rounded border px-3 py-2" placeholder="Type what the partner said + Enter"
+                value={typed} onChange={(e) => setTyped(e.target.value)} />
+            </form>
+            <ul className="mt-3 flex max-h-48 flex-col gap-1 overflow-auto text-sm">
+              {turns.length === 0 && <li className="text-zinc-400">No conversation yet</li>}
+              {turns.map((t, i) => (
+                <li key={i} className={t.who === "me" ? "text-right text-blue-800" : "text-zinc-700"}>
+                  <b>{t.who === "me" ? persona.name : "Partner"}:</b> {t.text}
                 </li>
               ))}
             </ul>
@@ -576,8 +784,9 @@ export default function Home() {
 
           <div className="flex gap-3 text-xs text-zinc-500">
             <a className="underline" href="/results">Results chart</a>
-            <button className="underline" onClick={() => { localStorage.removeItem(LS_KEY); setUserLogs([]); }}>Reset history</button>
+            <button className="underline" onClick={resetLogs}>Reset this history</button>
             <span>{logs.length} logs</span>
+            <span className="ml-auto">Space = switch (hold works) · H = help</span>
           </div>
         </aside>
       </main>
