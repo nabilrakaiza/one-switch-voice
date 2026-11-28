@@ -1,0 +1,795 @@
+{
+ "summary": {
+  "messages": 43,
+  "secPerStep": 1,
+  "letter": {
+   "steps": 167.74418604651163,
+   "selections": 67.13953488372093
+  },
+  "fixed": {
+   "steps": 6.093023255813954,
+   "selections": 2.0697674418604652
+  },
+  "adaptive": {
+   "steps": 2.627906976744186,
+   "selections": 1.3255813953488371
+  },
+  "shortcutHitRate": 0.6744186046511628
+ },
+ "rows": [
+  {
+   "time": "06:58",
+   "text": "Could I have a kopi o kosong please?",
+   "letter": {
+    "steps": 189,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 3,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 2,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:13",
+   "text": "Could you help me brush my teeth?",
+   "letter": {
+    "steps": 158,
+    "selections": 67
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:36",
+   "text": "Could you help me wash up?",
+   "letter": {
+    "steps": 131,
+    "selections": 53
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "08:12",
+   "text": "Is it time for my medicine?",
+   "letter": {
+    "steps": 135,
+    "selections": 55
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "09:15",
+   "text": "Could you play some P. Ramlee songs?",
+   "letter": {
+    "steps": 185,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "10:33",
+   "text": "Can we go outside for some fresh air?",
+   "letter": {
+    "steps": 182,
+    "selections": 75
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "11:28",
+   "text": "Could I have some water please?",
+   "letter": {
+    "steps": 153,
+    "selections": 63
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "12:25",
+   "text": "Could I have my chicken porridge please?",
+   "letter": {
+    "steps": 207,
+    "selections": 81
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "14:05",
+   "text": "Could you help me change position?",
+   "letter": {
+    "steps": 171,
+    "selections": 69
+   },
+   "fixed": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "14:21",
+   "text": "I'm tired, I want to rest for a while.",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 10,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "15:39",
+   "text": "Could I have some orange juice please?",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "15:51",
+   "text": "Could I have some kueh lapis please?",
+   "letter": {
+    "steps": 182,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "16:35",
+   "text": "Can we go outside for some fresh air?",
+   "letter": {
+    "steps": 182,
+    "selections": 75
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 2,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "16:37",
+   "text": "Could you help me brush my teeth?",
+   "letter": {
+    "steps": 158,
+    "selections": 67
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 10,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "17:29",
+   "text": "Thank you so much.",
+   "letter": {
+    "steps": 88,
+    "selections": 37
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "19:19",
+   "text": "Could you put on the Liverpool highlights?",
+   "letter": {
+    "steps": 227,
+    "selections": 85
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "19:56",
+   "text": "Is it time for my medicine?",
+   "letter": {
+    "steps": 135,
+    "selections": 55
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "21:36",
+   "text": "I'm full, thank you.",
+   "letter": {
+    "steps": 117,
+    "selections": 41
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 11,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "07:07",
+   "text": "Could I have a kopi o kosong please?",
+   "letter": {
+    "steps": 189,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 3,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 2,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:33",
+   "text": "Could you help me brush my teeth?",
+   "letter": {
+    "steps": 158,
+    "selections": 67
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:45",
+   "text": "Is it time for my medicine?",
+   "letter": {
+    "steps": 135,
+    "selections": 55
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "08:50",
+   "text": "Could you play some P. Ramlee songs?",
+   "letter": {
+    "steps": 185,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "09:35",
+   "text": "Could you play some P. Ramlee songs?",
+   "letter": {
+    "steps": 185,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "12:16",
+   "text": "Could I have my chicken porridge please?",
+   "letter": {
+    "steps": 207,
+    "selections": 81
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "13:46",
+   "text": "Could you help me change position?",
+   "letter": {
+    "steps": 171,
+    "selections": 69
+   },
+   "fixed": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "15:15",
+   "text": "Could I have some orange juice please?",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "16:53",
+   "text": "Could you help me brush my teeth?",
+   "letter": {
+    "steps": 158,
+    "selections": 67
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "17:07",
+   "text": "Can we go outside for some fresh air?",
+   "letter": {
+    "steps": 182,
+    "selections": 75
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "22:09",
+   "text": "I'd like to go to bed now.",
+   "letter": {
+    "steps": 138,
+    "selections": 53
+   },
+   "fixed": {
+    "steps": 9,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:00",
+   "text": "Could I have a kopi o kosong please?",
+   "letter": {
+    "steps": 189,
+    "selections": 73
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 3,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:36",
+   "text": "Could you help me brush my teeth?",
+   "letter": {
+    "steps": 158,
+    "selections": 67
+   },
+   "fixed": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "07:54",
+   "text": "Could you help me wash up?",
+   "letter": {
+    "steps": 131,
+    "selections": 53
+   },
+   "fixed": {
+    "steps": 6,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "10:27",
+   "text": "Can we go outside for some fresh air?",
+   "letter": {
+    "steps": 182,
+    "selections": 75
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "12:15",
+   "text": "Could I have my chicken porridge please?",
+   "letter": {
+    "steps": 207,
+    "selections": 81
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "13:53",
+   "text": "Could you help me change position?",
+   "letter": {
+    "steps": 171,
+    "selections": 69
+   },
+   "fixed": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "14:20",
+   "text": "I'm tired, I want to rest for a while.",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 10,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 4,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "15:17",
+   "text": "Could I have some orange juice please?",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "16:57",
+   "text": "Could I have my chicken porridge please?",
+   "letter": {
+    "steps": 207,
+    "selections": 81
+   },
+   "fixed": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 7,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "17:35",
+   "text": "Can we go outside for some fresh air?",
+   "letter": {
+    "steps": 182,
+    "selections": 75
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 3,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "18:08",
+   "text": "Could I have some orange juice please?",
+   "letter": {
+    "steps": 191,
+    "selections": 77
+   },
+   "fixed": {
+    "steps": 5,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 9,
+    "selections": 2,
+    "shortcut": false
+   }
+  },
+  {
+   "time": "18:47",
+   "text": "I'm feeling good today.",
+   "letter": {
+    "steps": 132,
+    "selections": 47
+   },
+   "fixed": {
+    "steps": 10,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 2,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "20:56",
+   "text": "I love you.",
+   "letter": {
+    "steps": 62,
+    "selections": 23
+   },
+   "fixed": {
+    "steps": 8,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  },
+  {
+   "time": "22:07",
+   "text": "I'd like to go to bed now.",
+   "letter": {
+    "steps": 138,
+    "selections": 53
+   },
+   "fixed": {
+    "steps": 9,
+    "selections": 2,
+    "shortcut": false
+   },
+   "adaptive": {
+    "steps": 1,
+    "selections": 1,
+    "shortcut": true
+   }
+  }
+ ]
+}

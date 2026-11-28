@@ -1,0 +1,2534 @@
+[
+ {
+  "id": "g0",
+  "ts": "2026-11-21T07:03:53",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.06393590872176,
+   "partner": "maria",
+   "prevIntent": null
+  },
+  "path": [],
+  "partnerSaid": "Good morning! Did you sleep well?",
+  "text": "Yes, slept well, thanks Maria",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g1",
+  "ts": "2026-11-21T07:19:25",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.325229472108186,
+   "partner": "maria",
+   "prevIntent": null
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g2",
+  "ts": "2026-11-21T07:53:46",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.89058644969482,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.wash"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me wash up?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g3",
+  "ts": "2026-11-21T07:58:22",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.9795852123061195,
+   "partner": "maria",
+   "prevIntent": "bathroom.wash"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g4",
+  "ts": "2026-11-21T09:49:59",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 9.81995450379327,
+   "partner": "maria",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "people",
+   "people.thanks"
+  ],
+  "partnerSaid": null,
+  "text": "Thank you so much.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g5",
+  "ts": "2026-11-21T11:32:41",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 11.549488993361592,
+   "partner": "siti",
+   "prevIntent": "people.thanks"
+  },
+  "path": [
+   "drink",
+   "drink.water"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some water please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g6",
+  "ts": "2026-11-21T12:16:52",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.269099397049287,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Later, not hungry yet",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g7",
+  "ts": "2026-11-21T12:18:40",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.31497560965363,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g8",
+  "ts": "2026-11-21T13:49:03",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.820062751881778,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g9",
+  "ts": "2026-11-21T14:54:54",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.907320911064744,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "people",
+   "people.thanks"
+  ],
+  "partnerSaid": null,
+  "text": "Thank you so much.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g10",
+  "ts": "2026-11-21T15:01:08",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.017012833873741,
+   "partner": "siti",
+   "prevIntent": "people.thanks"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Yes, I'm fine",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g11",
+  "ts": "2026-11-21T15:22:24",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.369939028751105,
+   "partner": "daniel",
+   "prevIntent": "people.thanks"
+  },
+  "path": [
+   "drink",
+   "drink.water"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some water please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g12",
+  "ts": "2026-11-21T15:24:13",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.40262708067894,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g13",
+  "ts": "2026-11-21T18:57:44",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 18.95434758218471,
+   "partner": "nurul",
+   "prevIntent": "drink.juice"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Better now that you're here",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g14",
+  "ts": "2026-11-21T20:57:26",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.955582503043114,
+   "partner": "nurul",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "people",
+   "people.thanks"
+  ],
+  "partnerSaid": null,
+  "text": "Thank you so much.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g15",
+  "ts": "2026-11-21T20:58:56",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.970948498346843,
+   "partner": "nurul",
+   "prevIntent": "people.thanks"
+  },
+  "path": [
+   "people",
+   "people.love"
+  ],
+  "partnerSaid": null,
+  "text": "I love you.",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g16",
+  "ts": "2026-11-21T21:40:48",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.67154530833941,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to sleep now?",
+  "text": "Yes, I'm tired",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g17",
+  "ts": "2026-11-22T06:55:26",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 6.9314158303895965,
+   "partner": "maria",
+   "prevIntent": "people.love"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g18",
+  "ts": "2026-11-22T07:13:14",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.230018224776722,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [],
+  "partnerSaid": "Good morning! Did you sleep well?",
+  "text": "Yes, slept well, thanks Maria",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g19",
+  "ts": "2026-11-22T07:19:15",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.331792520801537,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g20",
+  "ts": "2026-11-22T07:48:11",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.813742778729647,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g21",
+  "ts": "2026-11-22T08:01:03",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.026434675324708,
+   "partner": "maria",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "activity",
+   "activity.music"
+  ],
+  "partnerSaid": null,
+  "text": "Could you play some P. Ramlee songs?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g22",
+  "ts": "2026-11-22T08:16:01",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.27547526685521,
+   "partner": "maria",
+   "prevIntent": "activity.music"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.iced"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have an iced coffee please?",
+  "steps": 5,
+  "presses": 3,
+  "durationMs": 5000
+ },
+ {
+  "id": "g23",
+  "ts": "2026-11-22T09:15:09",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 9.26635138608981,
+   "partner": "siti",
+   "prevIntent": "drink.coffee.iced"
+  },
+  "path": [
+   "activity",
+   "activity.music"
+  ],
+  "partnerSaid": null,
+  "text": "Could you play some P. Ramlee songs?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g24",
+  "ts": "2026-11-22T11:23:13",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 11.393578630755655,
+   "partner": "siti",
+   "prevIntent": "activity.music"
+  },
+  "path": [
+   "drink",
+   "drink.water"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some water please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g25",
+  "ts": "2026-11-22T12:19:21",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.327528717997485,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Later, not hungry yet",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g26",
+  "ts": "2026-11-22T12:22:53",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.377312788390554,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g27",
+  "ts": "2026-11-22T13:49:34",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.825584503239952,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g28",
+  "ts": "2026-11-22T14:59:29",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.983344220602884,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Yes, I'm fine",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g29",
+  "ts": "2026-11-22T16:18:56",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.30937036825344,
+   "partner": "maria",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "people",
+   "people.wait"
+  ],
+  "partnerSaid": null,
+  "text": "Please wait, I'm still thinking.",
+  "steps": 11,
+  "presses": 2,
+  "durationMs": 11000
+ },
+ {
+  "id": "g30",
+  "ts": "2026-11-22T19:04:07",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.075199354719373,
+   "partner": "nurul",
+   "prevIntent": "people.wait"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Quiet day, watched the Liverpool highlights",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g31",
+  "ts": "2026-11-22T19:09:19",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.15069087787997,
+   "partner": "nurul",
+   "prevIntent": "people.wait"
+  },
+  "path": [
+   "activity",
+   "activity.tv"
+  ],
+  "partnerSaid": null,
+  "text": "Could you put on the Liverpool highlights?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g32",
+  "ts": "2026-11-22T21:14:28",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.24322160659358,
+   "partner": "nurul",
+   "prevIntent": "activity.tv"
+  },
+  "path": [
+   "people",
+   "people.love"
+  ],
+  "partnerSaid": null,
+  "text": "I love you.",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g33",
+  "ts": "2026-11-22T21:49:39",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.823510855901986,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to sleep now?",
+  "text": "Yes, I'm tired",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g34",
+  "ts": "2026-11-22T21:57:07",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.95391449984163,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [
+   "activity",
+   "activity.bed"
+  ],
+  "partnerSaid": null,
+  "text": "I'd like to go to bed now.",
+  "steps": 9,
+  "presses": 2,
+  "durationMs": 9000
+ },
+ {
+  "id": "g35",
+  "ts": "2026-11-23T06:50:12",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 6.836749818176031,
+   "partner": "maria",
+   "prevIntent": "activity.bed"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g36",
+  "ts": "2026-11-23T07:14:17",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.234624889213592,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [],
+  "partnerSaid": "Good morning! Did you sleep well?",
+  "text": "Not really, my back hurt",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g37",
+  "ts": "2026-11-23T07:17:05",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.298718630429358,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g38",
+  "ts": "2026-11-23T08:08:16",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.142429720028304,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g39",
+  "ts": "2026-11-23T08:58:15",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.979687940329313,
+   "partner": "nurul",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "activity",
+   "activity.rest"
+  ],
+  "partnerSaid": null,
+  "text": "I'm tired, I want to rest for a while.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g40",
+  "ts": "2026-11-23T10:43:34",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.73201140423771,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g41",
+  "ts": "2026-11-23T11:30:12",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 11.51362351886928,
+   "partner": "siti",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "drink",
+   "drink.water"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some water please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g42",
+  "ts": "2026-11-23T12:37:41",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.632967782090418,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g43",
+  "ts": "2026-11-23T13:17:03",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.295382820535451,
+   "partner": "nurul",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "eat",
+   "eat.soft"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have something soft to eat?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g44",
+  "ts": "2026-11-23T13:38:08",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.636166759300977,
+   "partner": "daniel",
+   "prevIntent": "eat.soft"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.less_sugar"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a coffee with less sugar please?",
+  "steps": 4,
+  "presses": 3,
+  "durationMs": 4000
+ },
+ {
+  "id": "g45",
+  "ts": "2026-11-23T13:56:26",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.941261545172893,
+   "partner": "siti",
+   "prevIntent": "drink.coffee.less_sugar"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g46",
+  "ts": "2026-11-23T14:39:57",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.662553373258561,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "activity",
+   "activity.rest"
+  ],
+  "partnerSaid": null,
+  "text": "I'm tired, I want to rest for a while.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g47",
+  "ts": "2026-11-23T14:58:06",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.973810006282292,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Can you move me a bit?",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g48",
+  "ts": "2026-11-23T15:55:22",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.925138833886013,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [
+   "eat",
+   "eat.snack"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some kueh lapis please?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g49",
+  "ts": "2026-11-23T16:44:31",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.74321307532955,
+   "partner": "siti",
+   "prevIntent": "eat.snack"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g50",
+  "ts": "2026-11-23T19:00:22",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.009701190982014,
+   "partner": "nurul",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "people",
+   "people.good"
+  ],
+  "partnerSaid": null,
+  "text": "I'm feeling good today.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g51",
+  "ts": "2026-11-23T19:14:10",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.247989315260202,
+   "partner": "nurul",
+   "prevIntent": "people.good"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Better now that you're here",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g52",
+  "ts": "2026-11-23T20:54:11",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.914941790048033,
+   "partner": "nurul",
+   "prevIntent": "people.good"
+  },
+  "path": [
+   "people",
+   "people.love"
+  ],
+  "partnerSaid": null,
+  "text": "I love you.",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g53",
+  "ts": "2026-11-23T22:01:32",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 22.018382720067166,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [
+   "activity",
+   "activity.bed"
+  ],
+  "partnerSaid": null,
+  "text": "I'd like to go to bed now.",
+  "steps": 9,
+  "presses": 2,
+  "durationMs": 9000
+ },
+ {
+  "id": "g54",
+  "ts": "2026-11-24T07:02:42",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.0492190385703,
+   "partner": "maria",
+   "prevIntent": "activity.bed"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g55",
+  "ts": "2026-11-24T07:24:47",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.415745980199427,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g56",
+  "ts": "2026-11-24T08:07:11",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.127237193635665,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g57",
+  "ts": "2026-11-24T09:04:01",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 9.073268649168313,
+   "partner": "nurul",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "activity",
+   "activity.bed"
+  ],
+  "partnerSaid": null,
+  "text": "I'd like to go to bed now.",
+  "steps": 9,
+  "presses": 2,
+  "durationMs": 9000
+ },
+ {
+  "id": "g58",
+  "ts": "2026-11-24T10:33:43",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.565359680936671,
+   "partner": "daniel",
+   "prevIntent": "activity.bed"
+  },
+  "path": [],
+  "partnerSaid": "Any pain today?",
+  "text": "A bit in my lower back",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g59",
+  "ts": "2026-11-24T10:41:51",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.686788100982085,
+   "partner": "daniel",
+   "prevIntent": "activity.bed"
+  },
+  "path": [
+   "comfort",
+   "comfort.pain"
+  ],
+  "partnerSaid": null,
+  "text": "I'm in some pain. It's my lower back.",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g60",
+  "ts": "2026-11-24T10:44:10",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.73794900069479,
+   "partner": "daniel",
+   "prevIntent": "comfort.pain"
+  },
+  "path": [],
+  "partnerSaid": "Ready to start the exercises?",
+  "text": "Yes, let's go",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g61",
+  "ts": "2026-11-24T11:29:27",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 11.498516018036753,
+   "partner": "siti",
+   "prevIntent": "comfort.pain"
+  },
+  "path": [
+   "eat",
+   "eat.full"
+  ],
+  "partnerSaid": null,
+  "text": "I'm full, thank you.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g62",
+  "ts": "2026-11-24T12:19:29",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.318027170118876,
+   "partner": "siti",
+   "prevIntent": "eat.full"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Yes please, I'm hungry",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g63",
+  "ts": "2026-11-24T13:46:28",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.76760027592536,
+   "partner": "siti",
+   "prevIntent": "eat.full"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g64",
+  "ts": "2026-11-24T14:14:56",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.236335552763194,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "comfort",
+   "comfort.hot"
+  ],
+  "partnerSaid": null,
+  "text": "I'm feeling hot, could you turn on the fan?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g65",
+  "ts": "2026-11-24T15:26:11",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.436908150673844,
+   "partner": "siti",
+   "prevIntent": "comfort.hot"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g66",
+  "ts": "2026-11-24T15:49:38",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.820726316957735,
+   "partner": "siti",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "eat",
+   "eat.snack"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some kueh lapis please?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g67",
+  "ts": "2026-11-24T18:53:58",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 18.888086755410768,
+   "partner": "nurul",
+   "prevIntent": "eat.snack"
+  },
+  "path": [
+   "people",
+   "people.good"
+  ],
+  "partnerSaid": null,
+  "text": "I'm feeling good today.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g68",
+  "ts": "2026-11-24T19:04:18",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.080356647796,
+   "partner": "nurul",
+   "prevIntent": "people.good"
+  },
+  "path": [
+   "activity",
+   "activity.tv"
+  ],
+  "partnerSaid": null,
+  "text": "Could you put on the Liverpool highlights?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g69",
+  "ts": "2026-11-24T19:09:36",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.1663006745046,
+   "partner": "nurul",
+   "prevIntent": "activity.tv"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Good day, a bit tired",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g70",
+  "ts": "2026-11-24T20:02:15",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.04419855424203,
+   "partner": "siti",
+   "prevIntent": "activity.tv"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g71",
+  "ts": "2026-11-24T20:52:39",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.868181142839603,
+   "partner": "nurul",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "people",
+   "people.love"
+  ],
+  "partnerSaid": null,
+  "text": "I love you.",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g72",
+  "ts": "2026-11-24T21:23:24",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.38831234925892,
+   "partner": "nurul",
+   "prevIntent": "people.love"
+  },
+  "path": [
+   "people",
+   "people.thanks"
+  ],
+  "partnerSaid": null,
+  "text": "Thank you so much.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g73",
+  "ts": "2026-11-24T21:42:42",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.707888844166884,
+   "partner": "siti",
+   "prevIntent": "people.thanks"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to sleep now?",
+  "text": "Yes, I'm tired",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g74",
+  "ts": "2026-11-25T06:58:13",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 6.979128135135397,
+   "partner": "maria",
+   "prevIntent": "people.thanks"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g75",
+  "ts": "2026-11-25T07:13:26",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.231914314371533,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [],
+  "partnerSaid": "Good morning! Did you sleep well?",
+  "text": "Yes, slept well, thanks Maria",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g76",
+  "ts": "2026-11-25T07:13:53",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.232948878640309,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g77",
+  "ts": "2026-11-25T07:36:13",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.602458355529234,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.wash"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me wash up?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g78",
+  "ts": "2026-11-25T08:12:31",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.212956546922214,
+   "partner": "maria",
+   "prevIntent": "bathroom.wash"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g79",
+  "ts": "2026-11-25T09:15:08",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 9.265407438972034,
+   "partner": "siti",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "activity",
+   "activity.music"
+  ],
+  "partnerSaid": null,
+  "text": "Could you play some P. Ramlee songs?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g80",
+  "ts": "2026-11-25T10:33:07",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.552200478618033,
+   "partner": "siti",
+   "prevIntent": "activity.music"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g81",
+  "ts": "2026-11-25T11:28:12",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 11.481727883336134,
+   "partner": "siti",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "drink",
+   "drink.water"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some water please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g82",
+  "ts": "2026-11-25T12:23:05",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.390699238027446,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Yes please, I'm hungry",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g83",
+  "ts": "2026-11-25T12:25:19",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.420651190681383,
+   "partner": "siti",
+   "prevIntent": "drink.water"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g84",
+  "ts": "2026-11-25T14:05:30",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.097731844871305,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g85",
+  "ts": "2026-11-25T14:21:22",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.359901927178726,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "activity",
+   "activity.rest"
+  ],
+  "partnerSaid": null,
+  "text": "I'm tired, I want to rest for a while.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g86",
+  "ts": "2026-11-25T14:56:11",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.933686461648904,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Yes, I'm fine",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g87",
+  "ts": "2026-11-25T15:39:17",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.654045010334812,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g88",
+  "ts": "2026-11-25T15:51:39",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.852228215849028,
+   "partner": "siti",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "eat",
+   "eat.snack"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some kueh lapis please?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g89",
+  "ts": "2026-11-25T16:35:18",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.596820150734857,
+   "partner": "siti",
+   "prevIntent": "eat.snack"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g90",
+  "ts": "2026-11-25T16:37:52",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.630081055220217,
+   "partner": "daniel",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g91",
+  "ts": "2026-11-25T17:29:34",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 17.48696068301797,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "people",
+   "people.thanks"
+  ],
+  "partnerSaid": null,
+  "text": "Thank you so much.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g92",
+  "ts": "2026-11-25T19:03:53",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.061963461176493,
+   "partner": "nurul",
+   "prevIntent": "people.thanks"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Quiet day, watched the Liverpool highlights",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g93",
+  "ts": "2026-11-25T19:19:16",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.32392051392235,
+   "partner": "nurul",
+   "prevIntent": "people.thanks"
+  },
+  "path": [
+   "activity",
+   "activity.tv"
+  ],
+  "partnerSaid": null,
+  "text": "Could you put on the Liverpool highlights?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g94",
+  "ts": "2026-11-25T19:56:53",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.935294372029603,
+   "partner": "siti",
+   "prevIntent": "activity.tv"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g95",
+  "ts": "2026-11-25T21:36:54",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.60531133180484,
+   "partner": "daniel",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "eat",
+   "eat.full"
+  ],
+  "partnerSaid": null,
+  "text": "I'm full, thank you.",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g96",
+  "ts": "2026-11-25T21:41:12",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.695858134538867,
+   "partner": "siti",
+   "prevIntent": "eat.full"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to sleep now?",
+  "text": "Yes, I'm tired",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g97",
+  "ts": "2026-11-26T07:07:01",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.120295550324954,
+   "partner": "maria",
+   "prevIntent": "eat.full"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g98",
+  "ts": "2026-11-26T07:33:00",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.561128634819761,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g99",
+  "ts": "2026-11-26T07:45:56",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.7584492795867845,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "comfort",
+   "comfort.medicine"
+  ],
+  "partnerSaid": null,
+  "text": "Is it time for my medicine?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g100",
+  "ts": "2026-11-26T08:50:26",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 8.843758010771126,
+   "partner": "daniel",
+   "prevIntent": "comfort.medicine"
+  },
+  "path": [
+   "activity",
+   "activity.music"
+  ],
+  "partnerSaid": null,
+  "text": "Could you play some P. Ramlee songs?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g101",
+  "ts": "2026-11-26T09:35:35",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 9.584866260993294,
+   "partner": "siti",
+   "prevIntent": "activity.music"
+  },
+  "path": [
+   "activity",
+   "activity.music"
+  ],
+  "partnerSaid": null,
+  "text": "Could you play some P. Ramlee songs?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g102",
+  "ts": "2026-11-26T10:38:07",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.64594713463448,
+   "partner": "daniel",
+   "prevIntent": "activity.music"
+  },
+  "path": [],
+  "partnerSaid": "Any pain today?",
+  "text": "A bit in my lower back",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g103",
+  "ts": "2026-11-26T10:45:14",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.756933874962852,
+   "partner": "daniel",
+   "prevIntent": "activity.music"
+  },
+  "path": [],
+  "partnerSaid": "Ready to start the exercises?",
+  "text": "Yes, let's go",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g104",
+  "ts": "2026-11-26T12:16:13",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.282350737019442,
+   "partner": "siti",
+   "prevIntent": "activity.music"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g105",
+  "ts": "2026-11-26T12:28:40",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.480683093937115,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Yes please, I'm hungry",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g106",
+  "ts": "2026-11-26T13:46:56",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.773721488309093,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g107",
+  "ts": "2026-11-26T15:06:14",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.102369592851028,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Yes, I'm fine",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g108",
+  "ts": "2026-11-26T15:15:21",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.256649968097918,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g109",
+  "ts": "2026-11-26T16:53:32",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.890333535149693,
+   "partner": "daniel",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g110",
+  "ts": "2026-11-26T17:07:55",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 17.125706958584487,
+   "partner": "siti",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g111",
+  "ts": "2026-11-26T19:06:11",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.1034357391065,
+   "partner": "nurul",
+   "prevIntent": "activity.outside"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Quiet day, watched the Liverpool highlights",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g112",
+  "ts": "2026-11-26T22:09:09",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 22.163287594448775,
+   "partner": "siti",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "activity",
+   "activity.bed"
+  ],
+  "partnerSaid": null,
+  "text": "I'd like to go to bed now.",
+  "steps": 9,
+  "presses": 2,
+  "durationMs": 9000
+ },
+ {
+  "id": "g113",
+  "ts": "2026-11-27T07:00:08",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.014012261177413,
+   "partner": "maria",
+   "prevIntent": "activity.bed"
+  },
+  "path": [
+   "drink",
+   "drink.coffee",
+   "drink.coffee.usual"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have a kopi o kosong please?",
+  "steps": 3,
+  "presses": 3,
+  "durationMs": 3000
+ },
+ {
+  "id": "g114",
+  "ts": "2026-11-27T07:36:01",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.608805905887857,
+   "partner": "maria",
+   "prevIntent": "drink.coffee.usual"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.teeth"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me brush my teeth?",
+  "steps": 7,
+  "presses": 2,
+  "durationMs": 7000
+ },
+ {
+  "id": "g115",
+  "ts": "2026-11-27T07:54:41",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 7.915629209647887,
+   "partner": "maria",
+   "prevIntent": "bathroom.teeth"
+  },
+  "path": [
+   "bathroom",
+   "bathroom.wash"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me wash up?",
+  "steps": 6,
+  "presses": 2,
+  "durationMs": 6000
+ },
+ {
+  "id": "g116",
+  "ts": "2026-11-27T10:27:03",
+  "mode": "send",
+  "context": {
+   "timeBucket": "morning",
+   "hour": 10.466113556176424,
+   "partner": "siti",
+   "prevIntent": "bathroom.wash"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g117",
+  "ts": "2026-11-27T12:15:27",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.264629693469033,
+   "partner": "siti",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g118",
+  "ts": "2026-11-27T12:16:25",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 12.270737223303877,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to eat now?",
+  "text": "Later, not hungry yet",
+  "steps": 2,
+  "presses": 1,
+  "durationMs": 2000
+ },
+ {
+  "id": "g119",
+  "ts": "2026-11-27T13:53:50",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 13.896481533767655,
+   "partner": "siti",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "comfort",
+   "comfort.reposition"
+  ],
+  "partnerSaid": null,
+  "text": "Could you help me change position?",
+  "steps": 4,
+  "presses": 2,
+  "durationMs": 4000
+ },
+ {
+  "id": "g120",
+  "ts": "2026-11-27T14:20:30",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.344225905253552,
+   "partner": "siti",
+   "prevIntent": "comfort.reposition"
+  },
+  "path": [
+   "activity",
+   "activity.rest"
+  ],
+  "partnerSaid": null,
+  "text": "I'm tired, I want to rest for a while.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g121",
+  "ts": "2026-11-27T14:52:13",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 14.882039828505366,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [],
+  "partnerSaid": "Are you comfortable?",
+  "text": "Can you move me a bit?",
+  "steps": 1,
+  "presses": 1,
+  "durationMs": 1000
+ },
+ {
+  "id": "g122",
+  "ts": "2026-11-27T15:17:06",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 15.284061142825522,
+   "partner": "siti",
+   "prevIntent": "activity.rest"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g123",
+  "ts": "2026-11-27T16:57:23",
+  "mode": "send",
+  "context": {
+   "timeBucket": "afternoon",
+   "hour": 16.956778715830296,
+   "partner": "maria",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "eat",
+   "eat.lunch"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have my chicken porridge please?",
+  "steps": 3,
+  "presses": 2,
+  "durationMs": 3000
+ },
+ {
+  "id": "g124",
+  "ts": "2026-11-27T17:35:36",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 17.596487985923886,
+   "partner": "maria",
+   "prevIntent": "eat.lunch"
+  },
+  "path": [
+   "activity",
+   "activity.outside"
+  ],
+  "partnerSaid": null,
+  "text": "Can we go outside for some fresh air?",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g125",
+  "ts": "2026-11-27T18:08:26",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 18.143188843503594,
+   "partner": "maria",
+   "prevIntent": "activity.outside"
+  },
+  "path": [
+   "drink",
+   "drink.juice"
+  ],
+  "partnerSaid": null,
+  "text": "Could I have some orange juice please?",
+  "steps": 5,
+  "presses": 2,
+  "durationMs": 5000
+ },
+ {
+  "id": "g126",
+  "ts": "2026-11-27T18:47:30",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 18.78551088948734,
+   "partner": "nurul",
+   "prevIntent": "drink.juice"
+  },
+  "path": [
+   "people",
+   "people.good"
+  ],
+  "partnerSaid": null,
+  "text": "I'm feeling good today.",
+  "steps": 10,
+  "presses": 2,
+  "durationMs": 10000
+ },
+ {
+  "id": "g127",
+  "ts": "2026-11-27T19:05:54",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 19.09588381764479,
+   "partner": "nurul",
+   "prevIntent": "people.good"
+  },
+  "path": [],
+  "partnerSaid": "Hi Pa, how was your day?",
+  "text": "Good day, a bit tired",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g128",
+  "ts": "2026-11-27T20:56:23",
+  "mode": "send",
+  "context": {
+   "timeBucket": "evening",
+   "hour": 20.934214659268036,
+   "partner": "nurul",
+   "prevIntent": "people.good"
+  },
+  "path": [
+   "people",
+   "people.love"
+  ],
+  "partnerSaid": null,
+  "text": "I love you.",
+  "steps": 8,
+  "presses": 2,
+  "durationMs": 8000
+ },
+ {
+  "id": "g129",
+  "ts": "2026-11-27T21:53:05",
+  "mode": "reply",
+  "context": {
+   "timeBucket": "night",
+   "hour": 21.8885435072938,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [],
+  "partnerSaid": "Do you want to sleep now?",
+  "text": "Yes, I'm tired",
+  "steps": 3,
+  "presses": 1,
+  "durationMs": 3000
+ },
+ {
+  "id": "g130",
+  "ts": "2026-11-27T22:07:48",
+  "mode": "send",
+  "context": {
+   "timeBucket": "night",
+   "hour": 22.12749425659422,
+   "partner": "siti",
+   "prevIntent": "people.love"
+  },
+  "path": [
+   "activity",
+   "activity.bed"
+  ],
+  "partnerSaid": null,
+  "text": "I'd like to go to bed now.",
+  "steps": 9,
+  "presses": 2,
+  "durationMs": 9000
+ }
+]

@@ -1,0 +1,171 @@
+{
+  "name": "Ahmad",
+  "summary": "Ahmad is 58 and has ALS. He can no longer speak or use his hands, but can reliably press a switch with his right thumb. He lives at home in Tampines with his wife Siti; a live-in helper, Maria, assists him in the mornings.",
+  "styleNotes": "Short and polite. Dry sense of humour. Calls his daughter 'Nurul' and his wife 'Siti'. Says 'lah' casually with family. Doesn't like being rushed.",
+  "people": [
+    {
+      "id": "siti",
+      "name": "Siti",
+      "relation": "wife"
+    },
+    {
+      "id": "nurul",
+      "name": "Nurul",
+      "relation": "daughter, visits most evenings after work"
+    },
+    {
+      "id": "maria",
+      "name": "Maria",
+      "relation": "live-in helper, mornings"
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel",
+      "relation": "physiotherapist, Tuesdays and Thursdays"
+    },
+    {
+      "id": "doctor",
+      "name": "Dr Lim",
+      "relation": "neurologist, monthly visits"
+    }
+  ],
+  "facts": [
+    {
+      "id": "f1",
+      "text": "Drinks a kopi o kosong every morning",
+      "slot": {
+        "key": "usual_coffee",
+        "value": "a kopi o kosong"
+      },
+      "tags": [
+        "food",
+        "routine"
+      ]
+    },
+    {
+      "id": "f2",
+      "text": "Likes orange juice in the afternoon",
+      "slot": {
+        "key": "usual_juice",
+        "value": "some orange juice"
+      },
+      "tags": [
+        "food"
+      ]
+    },
+    {
+      "id": "f3",
+      "text": "Usual lunch is chicken porridge because it is easy to swallow",
+      "slot": {
+        "key": "usual_lunch",
+        "value": "my chicken porridge"
+      },
+      "tags": [
+        "food",
+        "routine"
+      ]
+    },
+    {
+      "id": "f4",
+      "text": "Favourite snack is kueh lapis",
+      "slot": {
+        "key": "usual_snack",
+        "value": "some kueh lapis"
+      },
+      "tags": [
+        "food"
+      ]
+    },
+    {
+      "id": "f5",
+      "text": "Big Liverpool fan, watches football highlights in the evening",
+      "slot": {
+        "key": "favorite_show",
+        "value": "the Liverpool highlights"
+      },
+      "tags": [
+        "hobby",
+        "routine"
+      ]
+    },
+    {
+      "id": "f6",
+      "text": "Loves P. Ramlee songs",
+      "slot": {
+        "key": "favorite_music",
+        "value": "P. Ramlee songs"
+      },
+      "tags": [
+        "hobby"
+      ]
+    },
+    {
+      "id": "f7",
+      "text": "His daughter is Nurul",
+      "slot": {
+        "key": "daughter_name",
+        "value": "Nurul"
+      },
+      "tags": [
+        "family"
+      ]
+    },
+    {
+      "id": "f8",
+      "text": "Usually has lower back pain after sitting for long",
+      "slot": {
+        "key": "pain_spot",
+        "value": "It's my lower back"
+      },
+      "tags": [
+        "medical"
+      ]
+    },
+    {
+      "id": "f9",
+      "text": "Takes his medicine at 8am and 8pm",
+      "tags": [
+        "medical",
+        "routine"
+      ]
+    },
+    {
+      "id": "f10",
+      "text": "Needs to be repositioned about every 2 hours",
+      "tags": [
+        "medical",
+        "routine"
+      ]
+    },
+    {
+      "id": "f11",
+      "text": "Was a bus captain for 25 years",
+      "tags": [
+        "life"
+      ]
+    },
+    {
+      "id": "f12",
+      "text": "Physio with Daniel on Tuesdays and Thursdays at 10:30am, finds it tiring but useful",
+      "tags": [
+        "routine",
+        "medical"
+      ]
+    },
+    {
+      "id": "f13",
+      "text": "Usually goes to bed around 10pm",
+      "tags": [
+        "routine"
+      ]
+    },
+    {
+      "id": "f14",
+      "text": "Gets bored in the afternoons and likes going outside to the void deck garden",
+      "tags": [
+        "routine",
+        "hobby"
+      ]
+    }
+  ]
+}

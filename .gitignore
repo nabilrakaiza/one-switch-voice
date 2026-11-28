@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+
+# deps / build (web has its own .gitignore too)
+node_modules/
+.next/
+
+# secrets: real keys live only in web/.env.local
+.env
+.env*.local
+
+# original zips (already unpacked here)
+*.zip
+
+# local Claude settings
+.claude/settings.local.json

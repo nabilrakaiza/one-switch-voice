@@ -1,0 +1,199 @@
+[
+  {
+    "id": "drink",
+    "label": "Drink",
+    "children": [
+      {
+        "id": "drink.coffee",
+        "label": "Coffee",
+        "children": [
+          {
+            "id": "drink.coffee.usual",
+            "label": "The usual",
+            "utterance": "Could I have {usual_coffee} please?"
+          },
+          {
+            "id": "drink.coffee.less_sugar",
+            "label": "Less sugar",
+            "utterance": "Could I have a coffee with less sugar please?"
+          },
+          {
+            "id": "drink.coffee.iced",
+            "label": "Iced",
+            "utterance": "Could I have an iced coffee please?"
+          }
+        ]
+      },
+      {
+        "id": "drink.water",
+        "label": "Water",
+        "utterance": "Could I have some water please?"
+      },
+      {
+        "id": "drink.tea",
+        "label": "Tea",
+        "utterance": "Could I have some teh please?"
+      },
+      {
+        "id": "drink.juice",
+        "label": "Juice",
+        "utterance": "Could I have {usual_juice} please?"
+      },
+      {
+        "id": "drink.straw",
+        "label": "Straw",
+        "utterance": "Could I have a straw please?"
+      }
+    ]
+  },
+  {
+    "id": "eat",
+    "label": "Eat",
+    "children": [
+      {
+        "id": "eat.lunch",
+        "label": "The usual meal",
+        "utterance": "Could I have {usual_lunch} please?"
+      },
+      {
+        "id": "eat.snack",
+        "label": "Snack",
+        "utterance": "Could I have {usual_snack} please?"
+      },
+      {
+        "id": "eat.hungry",
+        "label": "I'm hungry",
+        "utterance": "I'm hungry, could I eat something?"
+      },
+      {
+        "id": "eat.soft",
+        "label": "Something soft",
+        "utterance": "Could I have something soft to eat?"
+      },
+      {
+        "id": "eat.full",
+        "label": "I'm full",
+        "utterance": "I'm full, thank you."
+      }
+    ]
+  },
+  {
+    "id": "comfort",
+    "label": "Comfort",
+    "children": [
+      {
+        "id": "comfort.reposition",
+        "label": "Move me",
+        "utterance": "Could you help me change position?"
+      },
+      {
+        "id": "comfort.pain",
+        "label": "Pain",
+        "utterance": "I'm in some pain. {pain_spot}."
+      },
+      {
+        "id": "comfort.medicine",
+        "label": "Medicine",
+        "utterance": "Is it time for my medicine?"
+      },
+      {
+        "id": "comfort.hot",
+        "label": "Hot",
+        "utterance": "I'm feeling hot, could you turn on the fan?"
+      },
+      {
+        "id": "comfort.cold",
+        "label": "Cold",
+        "utterance": "I'm cold, could I have a blanket?"
+      }
+    ]
+  },
+  {
+    "id": "bathroom",
+    "label": "Bathroom",
+    "children": [
+      {
+        "id": "bathroom.toilet",
+        "label": "Toilet",
+        "utterance": "I need to use the toilet."
+      },
+      {
+        "id": "bathroom.wash",
+        "label": "Wash up",
+        "utterance": "Could you help me wash up?"
+      },
+      {
+        "id": "bathroom.teeth",
+        "label": "Brush teeth",
+        "utterance": "Could you help me brush my teeth?"
+      }
+    ]
+  },
+  {
+    "id": "activity",
+    "label": "Activities",
+    "children": [
+      {
+        "id": "activity.tv",
+        "label": "TV",
+        "utterance": "Could you put on {favorite_show}?"
+      },
+      {
+        "id": "activity.music",
+        "label": "Music",
+        "utterance": "Could you play some {favorite_music}?"
+      },
+      {
+        "id": "activity.outside",
+        "label": "Go outside",
+        "utterance": "Can we go outside for some fresh air?"
+      },
+      {
+        "id": "activity.bed",
+        "label": "Go to bed",
+        "utterance": "I'd like to go to bed now."
+      },
+      {
+        "id": "activity.rest",
+        "label": "Rest",
+        "utterance": "I'm tired, I want to rest for a while."
+      }
+    ]
+  },
+  {
+    "id": "people",
+    "label": "People & feelings",
+    "children": [
+      {
+        "id": "people.thanks",
+        "label": "Thank you",
+        "utterance": "Thank you so much."
+      },
+      {
+        "id": "people.love",
+        "label": "I love you",
+        "utterance": "I love you."
+      },
+      {
+        "id": "people.call",
+        "label": "Call my daughter",
+        "utterance": "Could you call {daughter_name} for me?"
+      },
+      {
+        "id": "people.good",
+        "label": "Feeling good",
+        "utterance": "I'm feeling good today."
+      },
+      {
+        "id": "people.wait",
+        "label": "Wait, thinking",
+        "utterance": "Please wait, I'm still thinking."
+      },
+      {
+        "id": "people.funny",
+        "label": "That's funny",
+        "utterance": "Haha, that's funny."
+      }
+    ]
+  }
+]
