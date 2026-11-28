@@ -22,20 +22,19 @@ const KIND_TAG: Partial<Record<ScanOption["kind"], string>> = {
 
 /** Presentational: the page owns the highlight timer and the selection logic. */
 export function Scanner({
-  options, highlight, onPick, dwellMs, big = false, pending = false,
-}: { options: ScanOption[]; highlight: number; onPick: (i: number) => void; dwellMs?: number; big?: boolean; pending?: boolean }) {
+  options, highlight, onPick, dwellMs, big = false,
+}: { options: ScanOption[]; highlight: number; onPick: (i: number) => void; dwellMs?: number; big?: boolean }) {
   return (
     <ol className={`flex flex-col ${big ? "gap-4" : "gap-3"}`}>
       {options.map((o, i) => {
         const on = i === highlight;
-        const waiting = pending && (o.kind === "word" || o.kind === "sentence"); // AI suggestions on their way
         return (
           <li key={o.key}>
             <button
               onClick={() => onPick(i)}
               className={`relative w-full overflow-hidden rounded-2xl border-2 text-left font-semibold transition-all ${big ? "px-8 py-6 text-4xl" : "px-6 py-4 text-2xl"} ${KIND_STYLE[o.kind]} ${
                 on ? "scale-[1.02] ring-8 ring-blue-500 shadow-xl" : "opacity-60"
-              } ${waiting ? "animate-pulse" : ""}`}
+              }`}
             >
               {/* how long until the highlight moves on */}
               {on && dwellMs && (
