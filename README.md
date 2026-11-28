@@ -24,6 +24,11 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 
 ## What it does
 
+**Two screens**
+- **`/` is the product**: what the person using the switch sees on their tablet. Big, clean, nothing else. Family and carers reach setup, pairing the switch and adding knowledge through **Profile & setup**.
+- **`/demo` is for judges**: the same screen in a tablet frame, next to a **simulated device** (LED, servo flag, buzzer, speed knob, big switch) that follows the firmware's timings, plus panels that show the learning: a "Learned" toast with the before/after chance, a Day 1 / After 1 week toggle, why the menu is in this order, and the speed against letter scanning.
+- Both read the same knowledge and history, so you can run `/demo` on the laptop and `/` on a tablet side by side.
+
 **Getting started for anyone (setup + live knowledge)**
 - The first screen asks **who this is for**: their name, how they talk, the people around them, their usuals (usual coffee, lunch, music...), **as many favourites and phrases as you like** ("a Milo", "play mahjong", "Could you open the window?") and anything else. Only the name is required. Or load the demo person in one click.
 - Each favourite becomes **its own menu option** in its category, and the adaptive ranking learns it like any built-in item. When a category gets too full, the menu shows the 7 most likely plus "More…", so nothing is dropped.
@@ -127,12 +132,12 @@ With no API key (or no internet) everything still works. Phrases are spoken with
 cd web
 npm install
 cp .env.example .env.local   # optional: add a Gemini API key
-npm run dev                  # http://localhost:3000, use Chrome
+npm run dev                  # http://localhost:3000 (user screen), /demo (for judges), use Chrome
 ```
 
-- The first time, you land on **setup**: fill in the person, or click "Load the demo person" (Ahmad, with a week of history).
-- **Space** = switch press, **Backspace** = back, **H** = help. You can also click options.
-- In the header, pick who they're talking with and a demo time (07:00, 12:20, ...) to watch the menu adapt.
+- The first time, you land on **setup**: fill in the person, or click "Load the demo person" (Ahmad, with a week of history). Setup takes you back to the screen you came from.
+- **Space** works like the switch: tap = select, hold 1.5 s = back, hold 4 s = help. You can also click options.
+- On `/demo`, pick who they're talking with and a demo time (07:00, 12:20, ...) to watch the menu adapt.
 - **+ Add knowledge** shows a QR code for `/add`. Phones need to be on the same WiFi (a phone hotspot works).
 - **Edit setup** changes the person later. Each person keeps their own history.
 - `/results` shows the speed comparison chart.

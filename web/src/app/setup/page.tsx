@@ -10,6 +10,12 @@ const emptyItem = (category: CustomCategory = "drink"): ItemRow => ({ category, 
 
 const newId = () => `f${crypto.randomUUID().slice(0, 8)}`;
 
+/** Where to go after setup: the screen that sent you here (only our own two screens). */
+function nextPage(): string {
+  const next = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("next");
+  return next === "/demo" ? "/demo" : "/";
+}
+
 async function post(a: KnowledgeAction): Promise<KnowledgeResponse> {
   const res = await fetch("/api/knowledge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
   return res.json();
@@ -27,6 +33,8 @@ export default function Setup() {
   const [other, setOther] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [next, setNext] = useState("/"); // read from the URL after mount (the page is prerendered)
+  useEffect(() => setNext(nextPage()), []);
 
   const fill = (k: KnowledgeResponse) => {
     setLoaded(k);
@@ -71,14 +79,14 @@ export default function Setup() {
     const k = await post({ action: "setup", persona: buildPersona() }).catch(() => null);
     setSaving(false);
     if (!k || k.error) { setError(k?.error ?? "Couldn't save. Is the app server running?"); return; }
-    window.location.href = "/";
+    window.location.href = next;
   };
 
   const loadDemo = async () => {
     setSaving(true);
     const k = await post({ action: "loadDemo" }).catch(() => null);
     setSaving(false);
-    if (k?.persona) window.location.href = "/";
+    if (k?.persona) window.location.href = next;
     else setError("Couldn't load the demo.");
   };
 
@@ -180,7 +188,7 @@ export default function Setup() {
           <button onClick={start} disabled={saving} className="flex-1 rounded-xl bg-blue-600 px-6 py-3 text-lg font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:flex-none">
             {saving ? "Saving…" : editing ? "Save and go back" : "Start"}
           </button>
-          {editing && <a href="/" className="rounded-xl px-4 py-3 text-zinc-600 hover:bg-zinc-100">Cancel</a>}
+          {editing && <a href={next} className="rounded-xl px-4 py-3 text-zinc-600 hover:bg-zinc-100">Cancel</a>}
         </div>
         {editing && (
           <button className="self-center rounded-xl px-4 py-2 text-sm text-red-700 hover:bg-red-50"
