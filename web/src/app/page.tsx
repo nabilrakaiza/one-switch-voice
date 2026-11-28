@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AppCommand, DeviceEvent, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
+import type { AppCommand, CompleteResponse, DeviceEvent, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
 import menuJson from "@/data/menu.json";
 import personaJson from "@/data/persona.json";
 import seedLogsJson from "@/data/logs.json";
@@ -9,13 +9,15 @@ import { buildMenuOptions, leafProbabilities } from "@/lib/ranking";
 import { fillSlots, findNode, localIso, makeContext, pathTo, shortcutLabel } from "@/lib/menu";
 import { getDeviceLink, type LinkStatus } from "@/lib/device";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
+import { LETTER_ROWS, addSpace, applyWord, deleteLast, localPredict, personaVocab, splitText, tidySentence } from "@/lib/spell";
 
 const menu = menuJson as MenuNode[];
 const persona = personaJson as Persona;
 const SEED_LOGS = seedLogsJson as LogEntry[];
 const LS_KEY = "aac-logs-v1";
 
-type Mode = "idle" | "send" | "reply" | "busy";
+type Mode = "idle" | "send" | "reply" | "spell" | "busy";
+type SpellView = "main" | "edit" | number; // number = open letter row
 type Turn = { who: "partner" | "me"; text: string };
 
 // Demo helper: pretend it's a different time of day so judges see the menu adapt.
@@ -55,12 +57,22 @@ export default function Home() {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [typed, setTyped] = useState("");
+  const [spellText, setSpellText] = useState("");
 
   const prevIntent = useRef<string | null>(null);
   const metrics = useRef({ steps: 0, presses: 0, start: 0 });
   const partnerSaid = useRef<string | null>(null);
   const recRef = useRef<Recognizer | null>(null);
   const listeningRef = useRef(false);
+  // spell mode: refs so async prediction results can check they are still relevant
+  const spellRef = useRef<{ text: string; view: SpellView }>({ text: "", view: "main" });
+  const predCache = useRef(new Map<string, CompleteResponse>());
+  const hiRef = useRef(0);
+  const swapGuardUntil = useRef(0); // ignore switch presses right after the highlighted label changed
+  const modeRef = useRef<Mode>("idle");
+  useEffect(() => { hiRef.current = hi; }, [hi]);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
+  const vocab = useMemo(() => personaVocab(persona), []);
 
   const now = useCallback(() => {
     const d = new Date();
@@ -76,7 +88,7 @@ export default function Home() {
 
   // ---------- scanning timer ----------
   useEffect(() => {
-    if ((mode !== "send" && mode !== "reply") || options.length === 0 || help) return;
+    if ((mode !== "send" && mode !== "reply" && mode !== "spell") || options.length === 0 || help) return;
     const id = setInterval(() => {
       setHi((h) => (h + 1) % options.length);
       metrics.current.steps += 1;
@@ -88,10 +100,16 @@ export default function Home() {
   // ---------- helpers ----------
   const startMessage = () => { metrics.current = { steps: 0, presses: 0, start: Date.now() }; };
   const showList = (opts: ScanOption[]) => { setOptions(opts); setHi(0); metrics.current.steps += 1; };
-  const menuOptions = (parent: string | null) => buildMenuOptions(menu, parent, logs, ctx(), now());
+  const menuOptions = (parent: string | null) => {
+    const opts = buildMenuOptions(menu, parent, logs, ctx(), now());
+    if (parent) return opts;
+    const i = opts.findIndex((o) => o.kind === "back"); // "Spell it" goes last, just above Back
+    opts.splice(i < 0 ? opts.length : i, 0, { key: "spell", kind: "spell", label: "Spell it…" });
+    return opts;
+  };
 
   const toIdle = () => {
-    setMode("idle"); setOptions([]); setLevel(null); setBusyText("");
+    setMode("idle"); setOptions([]); setLevel(null); setBusyText(""); setSpellText("");
     cmd({ cmd: "flag", up: false });
     cmd({ cmd: "led", mode: listeningRef.current ? "listening" : "idle" });
   };
@@ -147,10 +165,117 @@ export default function Home() {
     toIdle();
   };
 
+  // ---------- spell mode ----------
+  // Prediction slots (1 sentence + 2 words, or 3 words). The slot COUNT comes from the instant local
+  // predictions, so when the LLM answers we only swap labels in place: the list never jumps.
+  const slotOptions = (text: string, pred: CompleteResponse | null): ScanOption[] => {
+    const local = localPredict(text, vocab, 3);
+    // persona words (names, foods...) that fit 2+ typed letters beat generic LLM guesses
+    const partial = splitText(text).partial.toLowerCase();
+    const mine = partial.length >= 2 ? vocab.filter((w) => w.toLowerCase().startsWith(partial) && w.toLowerCase() !== partial) : [];
+    const words = [...mine, ...(pred?.words ?? []), ...local]
+      .filter((w, i, a) => a.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === i);
+    const out: ScanOption[] = [];
+    if (pred?.sentence && local.length > 0) {
+      const t = tidySentence(pred.sentence);
+      out.push({ key: "sentence", kind: "sentence", label: t, text: t });
+    }
+    for (const w of words) {
+      if (out.length >= local.length) break;
+      out.push({ key: `word:${w.toLowerCase()}`, kind: "word", label: w, text: w });
+    }
+    return out;
+  };
+
+  const spellMainOptions = (text: string, pred: CompleteResponse | null): ScanOption[] => [
+    ...slotOptions(text, pred),
+    ...(text.trim() ? [{ key: "speak", kind: "spell", label: "Speak it ▶" } as ScanOption] : []),
+    ...LETTER_ROWS.map((r, i): ScanOption => ({ key: `row:${i}`, kind: "spell", label: r.split("").join(" ") })),
+    { key: "edit", kind: "spell", label: "Space · ⌫ Delete" },
+    { key: "back", kind: "back", label: "Back" },
+  ];
+
+  const fetchPredictions = async (text: string) => {
+    if (predCache.current.has(text)) return;
+    let pred: CompleteResponse | null = null;
+    try {
+      const res = await fetch("/api/complete", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, context: ctx(), recentTurns: turns.slice(-6) }),
+      });
+      pred = await res.json();
+    } catch { /* keep local predictions */ }
+    if (!pred) return;
+    predCache.current.set(text, pred);
+    const s = spellRef.current;
+    if (modeRef.current !== "spell" || s.view !== "main" || s.text !== text) return; // stale
+    const fresh = slotOptions(text, pred);
+    setOptions((prev) => {
+      const next = [...prev];
+      fresh.forEach((o, i) => {
+        if (next[i]?.kind !== "word" && next[i]?.kind !== "sentence") return;
+        // Changing the label under the highlight is ok: the scan timer restarts (full dwell on the
+        // new label), and presses in the next 400 ms are ignored so he never picks something unseen.
+        if (i === hiRef.current && next[i].label !== o.label) swapGuardUntil.current = Date.now() + 400;
+        next[i] = o;
+      });
+      return next;
+    });
+  };
+
+  const showSpellMain = (text: string) => {
+    spellRef.current = { text, view: "main" };
+    setSpellText(text);
+    showList(spellMainOptions(text, predCache.current.get(text) ?? null));
+    void fetchPredictions(text);
+  };
+
+  const enterSpell = () => {
+    predCache.current.clear();
+    setMode("spell"); modeRef.current = "spell";
+    showSpellMain("");
+  };
+
+  const speakSpelled = (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    sayAndLog(t.charAt(0).toUpperCase() + t.slice(1), "send", [], null); // his own words: no LLM rephrasing
+    toIdle();
+  };
+
+  const handleSpell = (opt: ScanOption) => {
+    const s = spellRef.current;
+    if (opt.kind === "word") return showSpellMain(applyWord(s.text, opt.text!));
+    if (opt.kind === "sentence") return speakSpelled(opt.text!);
+    const k = opt.key;
+    if (k === "speak") return speakSpelled(s.text);
+    if (k.startsWith("row:")) {
+      const r = Number(k.slice(4));
+      spellRef.current = { ...s, view: r };
+      showList([
+        ...LETTER_ROWS[r].split("").map((c): ScanOption => ({ key: `letter:${c}`, kind: "spell", label: c })),
+        { key: "back", kind: "back", label: "Back" },
+      ]);
+      return;
+    }
+    if (k.startsWith("letter:")) return showSpellMain(s.text + k.slice(7).toLowerCase());
+    if (k === "edit") {
+      spellRef.current = { ...s, view: "edit" };
+      showList([
+        { key: "space", kind: "spell", label: "␣ Space" },
+        { key: "delete", kind: "spell", label: "⌫ Delete" },
+        { key: "back", kind: "back", label: "Back" },
+      ]);
+      return;
+    }
+    if (k === "space") return showSpellMain(addSpace(s.text));
+    if (k === "delete") return showSpellMain(deleteLast(s.text));
+  };
+
   // ---------- receiver mode ----------
   const onPartnerSaid = async (text: string) => {
     setTurns((t) => [...t, { who: "partner" as const, text }].slice(-12));
-    if (mode === "send" || mode === "busy") return; // user is busy composing; keep the turn only
+    if (mode === "send" || mode === "spell" || mode === "busy") return; // user is busy composing; keep the turn only
     partnerSaid.current = text;
     setMode("busy"); setBusyText("Thinking of replies…"); setOptions([]);
     startMessage();
@@ -179,6 +304,11 @@ export default function Home() {
 
   // ---------- selection ----------
   const goBack = () => {
+    if (mode === "spell") {
+      if (spellRef.current.view !== "main") showSpellMain(spellRef.current.text); // close row / edit list
+      else { setMode("send"); setLevel(null); showList(menuOptions(null)); }      // leave spell mode
+      return;
+    }
     if (mode === "send" && level) {
       const parent = level.includes(".") ? level.split(".").slice(0, -1).join(".") : null;
       setLevel(parent);
@@ -196,6 +326,9 @@ export default function Home() {
       case "shortcut": void finishSend(opt.nodeId!); break;
       case "reply": sayAndLog(opt.text!, "reply", [], partnerSaid.current); toIdle(); break;
       case "something_else": enterSend(true); break;
+      case "spell": if (mode === "send") enterSpell(); else handleSpell(opt); break;
+      case "word":
+      case "sentence": handleSpell(opt); break;
       case "back": goBack(); break;
     }
   };
@@ -206,10 +339,11 @@ export default function Home() {
       case "select":
         if (help) return;
         if (mode === "idle") { enterSend(); metrics.current.presses = 1; } // the wake-up press counts
-        else if (mode === "send" || mode === "reply") handleSelect(hi);
+        else if (mode === "spell" && Date.now() < swapGuardUntil.current) return; // label just changed
+        else if (mode === "send" || mode === "reply" || mode === "spell") handleSelect(hi);
         break;
       case "back":
-        if (mode === "send" || mode === "reply") { metrics.current.presses += 1; goBack(); }
+        if (mode === "send" || mode === "reply" || mode === "spell") { metrics.current.presses += 1; goBack(); }
         break;
       case "help": setHelp(true); speak("I need help, please come."); break;
       case "help_clear": setHelp(false); break;
@@ -302,6 +436,7 @@ export default function Home() {
               {mode === "idle" && "Waiting"}
               {mode === "send" && `I want to say… ${crumbs && "· " + crumbs}`}
               {mode === "reply" && `Reply to: “${partnerSaid.current}”`}
+              {mode === "spell" && "Spelling"}
               {mode === "busy" && "Working"}
             </h2>
             <span className="text-xs text-zinc-400">Space = press · Backspace = back · H = help</span>
@@ -315,7 +450,12 @@ export default function Home() {
             </button>
           )}
           {mode === "busy" && <div className="flex h-72 items-center justify-center text-3xl text-zinc-500">{busyText}</div>}
-          {(mode === "send" || mode === "reply") && (
+          {mode === "spell" && (
+            <div className="mb-4 min-h-16 rounded-2xl bg-zinc-900 px-5 py-4 font-mono text-3xl text-white">
+              {spellText}<span className="animate-pulse">_</span>
+            </div>
+          )}
+          {(mode === "send" || mode === "reply" || mode === "spell") && (
             <Scanner options={options} highlight={hi} onPick={(i) => { setHi(i); handleSelect(i); }} />
           )}
 

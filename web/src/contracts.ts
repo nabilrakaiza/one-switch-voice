@@ -72,7 +72,10 @@ export type ScanKind =
   | "category"        // opens children
   | "leaf"            // speaks a sentence
   | "reply"           // receiver mode suggestion
-  | "something_else"  // jumps to sender menu root (from receiver) or to spell mode (stretch)
+  | "something_else"  // jumps to sender menu root (from receiver mode)
+  | "spell"           // spell mode: "Spell it" entry, letter rows, letters, space/delete, speak
+  | "word"            // spell mode: predicted completion of the current word (text = the word)
+  | "sentence"        // spell mode: predicted full message, speaks right away (text = the sentence)
   | "back";
 
 export interface ScanOption {
@@ -164,6 +167,18 @@ export interface RepliesResponse {
   replies: { text: string }[]; // exactly 5, most likely first, max 12 words each, in the user's voice
 }
 // Fallback if the LLM fails or takes > 4 s: ["Yes", "No", "Not sure", "Can you repeat that?", "Give me a moment"]
+
+/** Spell mode: POST /api/complete  (word + sentence prediction while spelling) */
+export interface CompleteRequest {
+  text: string;             // everything typed so far, may end mid-word ("i want to see dr li")
+  context: Context;
+  recentTurns: { who: "partner" | "me"; text: string }[]; // last 6 turns max
+}
+export interface CompleteResponse {
+  words: string[];          // up to 3 completions of the last partial word (or next words if text ends with a space)
+  sentence: string | null;  // full message starting with the typed words, only once 2+ words are typed
+}
+// Fallback: local prefix matches from lib/spell.ts, no sentence.
 
 /** Sender mode: POST /api/phrase  (turn a chosen leaf into a natural sentence) */
 export interface PhraseRequest {

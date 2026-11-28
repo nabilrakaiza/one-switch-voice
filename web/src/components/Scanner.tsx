@@ -7,12 +7,17 @@ const KIND_STYLE: Record<ScanOption["kind"], string> = {
   leaf: "border-emerald-300 bg-emerald-50 text-emerald-950",
   reply: "border-violet-300 bg-violet-50 text-violet-950",
   something_else: "border-zinc-300 bg-zinc-50 text-zinc-700",
+  spell: "border-indigo-300 bg-indigo-50 text-indigo-950 tracking-widest",
+  word: "border-teal-300 bg-teal-50 text-teal-950",
+  sentence: "border-amber-400 bg-amber-50 text-amber-950",
   back: "border-zinc-300 bg-zinc-100 text-zinc-600",
 };
 
 const KIND_TAG: Partial<Record<ScanOption["kind"], string>> = {
   shortcut: "predicted",
   category: "more",
+  word: "word",
+  sentence: "say it",
 };
 
 /** Presentational: the page owns the highlight timer and the selection logic. */
