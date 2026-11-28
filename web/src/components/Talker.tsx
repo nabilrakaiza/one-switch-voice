@@ -23,6 +23,9 @@ const SEED_LOGS = seedLogsJson as LogEntry[]; // Ahmad demo history, only used f
 const NO_PERSONA: Persona = { name: "", summary: "", styleNotes: "", people: [], facts: [] };
 const logsKey = (profileId: string) => (profileId === "demo" ? "aac-logs-v1" : `aac-logs-${profileId}`);
 const KNOWLEDGE_POLL_MS = 3000;
+const isSlot = (o: ScanOption | undefined) => o?.kind === "word" || o?.kind === "sentence";
+const FIRST_OPTION_EXTRA_MS = 1500; // extra time on the first option of each new list (menu level, replies, spell)
+const PRED_HOLD_MS = 1500; // spell mode: longest wait for the AI's predictions before scanning the local ones
 
 type Mode = "idle" | "send" | "reply" | "spell" | "busy";
 type SpellView = "main" | "edit" | number; // number = open letter row
@@ -149,8 +152,23 @@ export function Talker({ view }: { view: View }) {
   const predCache = useRef(new Map<string, CompleteResponse>());
   const hiRef = useRef(0);
   const swapGuardUntil = useRef(0); // ignore switch presses right after the highlighted label changed
+  // Spell mode: after each letter, show a short loading state until the AI's predictions arrive
+  // (max PRED_HOLD_MS), then the list with the final suggestions, so labels never change while scanned.
+  const [predHold, setPredHold] = useState(false);
+  const holdFor = useRef<string | null>(null);
+  // An answer that arrives after the hold timed out waits until the highlight has left the suggestions.
+  const lateSwap = useRef<{ text: string; apply: () => void } | null>(null);
   const modeRef = useRef<Mode>("idle");
   useEffect(() => { hiRef.current = hi; }, [hi]);
+  const optionsRef = useRef<ScanOption[]>([]);
+  useEffect(() => { optionsRef.current = options; }, [options]);
+  // a late prediction answer is applied as soon as the highlight moves off the suggestion slots
+  useEffect(() => {
+    const late = lateSwap.current;
+    if (!late) return;
+    if (modeRef.current !== "spell" || spellRef.current.view !== "main" || spellRef.current.text !== late.text) { lateSwap.current = null; return; }
+    if (!isSlot(options[hi])) { lateSwap.current = null; late.apply(); }
+  }, [hi, options]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   const vocab = useMemo(() => personaVocab(persona), [persona]);
   const fullMenu = useMemo(() => menuWithItems(menu, persona.items), [persona]); // built-in menu + their own items
@@ -166,19 +184,28 @@ export function Talker({ view }: { view: View }) {
   const cmd = useCallback((c: AppCommand) => link.send(c), [link]);
 
   // ---------- scanning timer ----------
+  // The first option of every new list stays highlighted longer (FIRST_OPTION_EXTRA_MS), so it isn't missed
+  // while the eyes are still finding the new list. After that, each step takes scanMs.
+  const freshList = useRef(true);
+  const dwellNow = hi === 0 && freshList.current ? scanMs + FIRST_OPTION_EXTRA_MS : scanMs;
   useEffect(() => {
-    if ((mode !== "send" && mode !== "reply" && mode !== "spell") || options.length === 0 || help) return;
-    const id = setInterval(() => {
+    if ((mode !== "send" && mode !== "reply" && mode !== "spell") || options.length === 0 || help || predHold) return;
+    const id = setTimeout(() => {
+      freshList.current = false;
       setHi((h) => (h + 1) % options.length);
       metrics.current.steps += 1;
       link.send({ cmd: "tick" });
-    }, scanMs);
-    return () => clearInterval(id);
-  }, [mode, options, scanMs, help, link]);
+    }, dwellNow);
+    return () => clearTimeout(id);
+  }, [mode, options, scanMs, help, link, predHold, hi, dwellNow]);
 
   // ---------- helpers ----------
   const startMessage = () => { metrics.current = { steps: 0, presses: 0, start: Date.now() }; };
-  const showList = (opts: ScanOption[]) => { setOptions(opts); setHi(0); metrics.current.steps += 1; };
+  const showList = (opts: ScanOption[]) => {
+    holdFor.current = null; setPredHold(false); lateSwap.current = null; // a new list cancels any wait for spell predictions
+    freshList.current = true; // its first option gets the longer first dwell
+    setOptions(opts); setHi(0); metrics.current.steps += 1;
+  };
   const menuOptions = (parent: string | null) => {
     // show his own favourite in the label: "Snack · banana", "Eat: banana?"
     const opts = buildMenuOptions(fullMenu, parent, logs, ctx(), now()).map((o) =>
@@ -301,6 +328,12 @@ export function Talker({ view }: { view: View }) {
     { key: "back", kind: "back", label: "Back" },
   ];
 
+  const releaseHold = (text: string) => {
+    if (holdFor.current !== text) return; // a newer letter already took over
+    holdFor.current = null;
+    setPredHold(false);
+  };
+
   const fetchPredictions = async (text: string) => {
     if (predCache.current.has(text)) return;
     let pred: CompleteResponse | null = null;
@@ -311,28 +344,41 @@ export function Talker({ view }: { view: View }) {
       });
       pred = await res.json();
     } catch { /* keep local predictions */ }
-    if (!pred) return;
+    if (!pred) { releaseHold(text); return; }
     predCache.current.set(text, pred);
     const s = spellRef.current;
     if (modeRef.current !== "spell" || s.view !== "main" || s.text !== text) return; // stale
     const fresh = slotOptions(text, pred);
-    setOptions((prev) => {
+    const apply = () => setOptions((prev) => {
       const next = [...prev];
       fresh.forEach((o, i) => {
         if (next[i]?.kind !== "word" && next[i]?.kind !== "sentence") return;
-        // Changing the label under the highlight is ok: the scan timer restarts (full dwell on the
-        // new label), and presses in the next 400 ms are ignored so he never picks something unseen.
+        // Safety net: if the highlighted label still changes, ignore presses for 400 ms.
         if (i === hiRef.current && next[i].label !== o.label) swapGuardUntil.current = Date.now() + 400;
         next[i] = o;
       });
       return next;
     });
+    if (holdFor.current === text) {
+      apply();              // on time: swap while the highlight waits on slot 1,
+      releaseHold(text);    // then the scan starts on the final labels (same render)
+    } else if (isSlot(optionsRef.current[hiRef.current])) {
+      lateSwap.current = { text, apply }; // late, and he's scanning the suggestions: swap once he's past them
+    } else {
+      apply();              // late, but he's on the letters: the next pass shows the better words
+    }
   };
 
   const showSpellMain = (text: string) => {
     spellRef.current = { text, view: "main" };
     setSpellText(text);
-    showList(spellMainOptions(text, predCache.current.get(text) ?? null));
+    const cached = predCache.current.get(text) ?? null;
+    showList(spellMainOptions(text, cached));
+    if (!cached) {
+      holdFor.current = text;
+      setPredHold(true);
+      setTimeout(() => releaseHold(text), PRED_HOLD_MS); // AI slow or offline: scan the local guesses
+    }
     void fetchPredictions(text);
   };
 
@@ -446,7 +492,7 @@ export function Talker({ view }: { view: View }) {
       case "select":
         if (help) return;
         if (mode === "idle") { enterSend(); metrics.current.presses = 1; } // the wake-up press counts
-        else if (mode === "spell" && Date.now() < swapGuardUntil.current) return; // label just changed
+        else if (mode === "spell" && (predHold || Date.now() < swapGuardUntil.current)) return; // loading, or a label just changed
         else if (mode === "send" || mode === "reply" || mode === "spell") handleSelect(hi);
         break;
       case "back":
@@ -660,8 +706,17 @@ export function Talker({ view }: { view: View }) {
           {spellText}<span className="animate-pulse">_</span>
         </div>
       )}
-      {(mode === "send" || mode === "reply" || mode === "spell") && (
-        <Scanner options={options} highlight={hi} dwellMs={scanMs} big={big} onPick={(i) => { setHi(i); handleSelect(i); }} />
+      {/* spell mode, right after a letter: a short loading state instead of guesses that would change */}
+      {mode === "spell" && predHold && (
+        <div className={`flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-zinc-300 text-zinc-500 ${big ? "h-96 text-4xl" : "h-72 text-2xl"}`}
+          role="status" aria-live="polite">
+          <span className="h-10 w-10 animate-spin rounded-full border-4 border-zinc-300 border-t-blue-500" />
+          Thinking of words…
+        </div>
+      )}
+      {(mode === "send" || mode === "reply" || (mode === "spell" && !predHold)) && (
+        <Scanner options={options} highlight={hi} dwellMs={dwellNow} big={big}
+          onPick={(i) => { setHi(i); handleSelect(i); }} />
       )}
     </div>
   );
