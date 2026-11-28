@@ -85,13 +85,16 @@ export function VirtualDevice({ scanMs }: { scanMs: number }) {
             {/* speed knob */}
             <div className="flex flex-col items-center gap-1 text-[11px]">
               <div className="flex items-center gap-1">
-                <button className="h-6 w-6 rounded-full bg-zinc-700 hover:bg-zinc-600" onClick={() => dev.turnKnob(scanMs, 1)} title="slower">−</button>
+                {/* buttons follow the number shown: − = less time per option (faster), + = more time (slower) */}
+                <button className="h-6 w-6 rounded-full bg-zinc-700 hover:bg-zinc-600" onClick={() => dev.turnKnob(scanMs, -1)}
+                  title="Faster: less time on each option" aria-label="Faster">−</button>
                 <div className="flex h-10 w-10 items-center justify-center rounded-full border-4 border-zinc-600 bg-zinc-900 text-xs font-bold text-white">
                   {(scanMs / 1000).toFixed(1)}
                 </div>
-                <button className="h-6 w-6 rounded-full bg-zinc-700 hover:bg-zinc-600" onClick={() => dev.turnKnob(scanMs, -1)} title="faster">+</button>
+                <button className="h-6 w-6 rounded-full bg-zinc-700 hover:bg-zinc-600" onClick={() => dev.turnKnob(scanMs, 1)}
+                  title="Slower: more time on each option" aria-label="Slower">+</button>
               </div>
-              speed (s)
+              sec per option
             </div>
             {/* buzzer */}
             <div className="flex flex-col items-center gap-1 text-[11px]">
