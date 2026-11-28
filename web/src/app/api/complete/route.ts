@@ -1,4 +1,5 @@
 import type { CompleteRequest, CompleteResponse } from "@/contracts";
+import { itemFacts } from "@/lib/customItems";
 import { currentPersona } from "@/lib/knowledgeStore";
 import { chatJson } from "@/lib/llm";
 import { fitsPartial, fitsTyped, splitText } from "@/lib/spell";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
 About ${n}: ${persona.summary}
 How ${n} talks: ${persona.styleNotes}
 Facts:
-${persona.facts.map((f) => `- ${f.text}`).join("\n")}
+${[...persona.facts.map((f) => f.text), ...itemFacts(persona)].map((t) => `- ${t}`).join("\n")}
 Return JSON {"words":["...","...","..."]${wantSentence ? `,"sentence":"..."` : ""}}.
 - words: the 3 most likely ${partial ? `completions of the unfinished last word "${partial}" (each MUST start with "${partial}")` : "NEXT words"}, most likely first, one word each.${
     wantSentence

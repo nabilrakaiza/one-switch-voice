@@ -37,7 +37,7 @@ export function Scanner({
               }`}
             >
               <span>{o.label}</span>
-              {KIND_TAG[o.kind] && (
+              {KIND_TAG[o.kind] && !o.key.includes("#more") && (
                 <span className="ml-3 rounded-full bg-black/10 px-2 py-0.5 align-middle text-sm font-medium">{KIND_TAG[o.kind]}</span>
               )}
               {o.kind === "category" && <span className="float-right">›</span>}

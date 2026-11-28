@@ -129,7 +129,17 @@ export interface Persona {
   styleNotes: string;       // e.g. "short, polite, a bit of dry humour, says 'lah' with family"
   people: { id: string; name: string; relation: string }[]; // ids match Context.partner
   facts: PersonaFact[];
+  items?: CustomItem[];     // their own menu items ("Milo", "Mahjong with friends"), added in setup or from a phone
 }
+
+/** A personal menu item, shown in its category next to the built-in ones (id: "drink.my.milo"). */
+export interface CustomItem {
+  id: string;
+  category: CustomCategory;
+  label: string;            // what the scanner shows: "Milo"
+  utterance: string;        // what is spoken: "Could I have a Milo please?"
+}
+export type CustomCategory = "drink" | "eat" | "activity" | "people";
 
 export interface PersonaFact {
   id: string;
@@ -155,6 +165,8 @@ export type KnowledgeAction =
   | { action: "addFact"; text: string }
   | { action: "setSlot"; key: string; value: string }
   | { action: "addPerson"; name: string; relation: string }
+  | { action: "addItem"; category: CustomCategory; label: string; utterance?: string }
+  | { action: "removeItem"; id: string }
   | { action: "removeFact"; id: string }
   | { action: "removePerson"; id: string }
   | { action: "reset" };

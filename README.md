@@ -25,9 +25,10 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 ## What it does
 
 **Getting started for anyone (setup + live knowledge)**
-- The first screen asks **who this is for**: their name, how they talk, the people around them, their favourites (usual coffee, lunch, music...) and anything else. Only the name is required. Or load the demo person in one click.
+- The first screen asks **who this is for**: their name, how they talk, the people around them, their usuals (usual coffee, lunch, music...), **as many favourites and phrases as you like** ("a Milo", "play mahjong", "Could you open the window?") and anything else. Only the name is required. Or load the demo person in one click.
+- Each favourite becomes **its own menu option** in its category, and the adaptive ranking learns it like any built-in item. When a category gets too full, the menu shows the 7 most likely plus "More…", so nothing is dropped.
 - While it runs, **anyone nearby can add knowledge from their phone**: scan the QR code on the main screen and type "Physio moved to Wednesdays" or add a new night nurse. The app picks it up within 3 seconds.
-- If a note changes a favourite ("She prefers barley water now"), the LLM spots it and updates the menu sentence, not just the notes.
+- The LLM sorts what people type: "She prefers teh tarik now" updates her usual coffee, "She loves soya bean milk" adds a new drink to the menu, and "Physio moved to Wednesdays" stays a note.
 - Everything stays in one file on the laptop (`web/.data/knowledge.json`).
 
 **Saying something (sender mode)**

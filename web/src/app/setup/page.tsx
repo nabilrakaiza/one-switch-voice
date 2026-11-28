@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { KnowledgeAction, KnowledgeResponse, Persona, PersonaFact } from "@/contracts";
+import type { CustomCategory, KnowledgeAction, KnowledgeResponse, Persona, PersonaFact } from "@/contracts";
+import { CUSTOM_CATEGORIES, categoryInfo, itemFromText, itemId } from "@/lib/customItems";
 import { SLOT_FIELDS, slotValue, withSlot } from "@/lib/slots";
 
 type PersonRow = { id: string; name: string; relation: string };
+type ItemRow = { category: CustomCategory; text: string; sentence: string };
+const emptyItem = (category: CustomCategory = "drink"): ItemRow => ({ category, text: "", sentence: "" });
 
 const newId = () => `f${crypto.randomUUID().slice(0, 8)}`;
 
@@ -20,6 +23,7 @@ export default function Setup() {
   const [style, setStyle] = useState("");
   const [people, setPeople] = useState<PersonRow[]>([{ id: "", name: "", relation: "" }]);
   const [slots, setSlots] = useState<Record<string, string>>({});
+  const [items, setItems] = useState<ItemRow[]>([emptyItem()]);
   const [other, setOther] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -31,6 +35,9 @@ export default function Setup() {
     setName(p.name); setSummary(p.summary); setStyle(p.styleNotes);
     setPeople(p.people.length ? p.people.map((x) => ({ ...x })) : [{ id: "", name: "", relation: "" }]);
     setSlots(Object.fromEntries(SLOT_FIELDS.map((f) => [f.key, slotValue(p, f.key)])));
+    setItems(p.items?.length
+      ? p.items.map((i) => ({ category: i.category, text: i.category === "people" ? i.utterance : i.label, sentence: i.category === "people" ? "" : i.utterance }))
+      : [emptyItem()]);
     setOther(p.facts.filter((f) => !f.slot).map((f) => f.text).join("\n"));
   };
 
@@ -50,6 +57,10 @@ export default function Setup() {
       name: name.trim(), summary: summary.trim(), styleNotes: style.trim(),
       people: people.filter((p) => p.name.trim()).map((p) => ({ id: p.id, name: p.name.trim(), relation: p.relation.trim() })),
       facts: [...facts, ...plain],
+      items: items.filter((r) => r.text.trim()).map((r) => {
+        const { label, utterance } = itemFromText(r.category, r.text, r.sentence.trim() || undefined);
+        return { id: itemId(r.category, label), category: r.category, label, utterance };
+      }),
     };
   };
 
@@ -120,7 +131,7 @@ export default function Setup() {
             onClick={() => setPeople((ps) => [...ps, { id: "", name: "", relation: "" }])}>+ Add person</button>
         </Section>
 
-        <Section n={3} title="Favourites" sub="These fill the menu sentences. Write them the way they'd be said in the sentence.">
+        <Section n={3} title="Their usuals" sub="Their one go-to choice for each. These fill built-in menu sentences, so write them the way they'd be said.">
           <div className="grid gap-3 sm:grid-cols-2">
             {SLOT_FIELDS.map((f) => (
               <Field key={f.key} label={f.label} hint={`"${f.sentence}"`}>
@@ -131,7 +142,34 @@ export default function Setup() {
           </div>
         </Section>
 
-        <Section n={4} title="Anything else" sub="One fact per line. Routines, health, history, what they enjoy.">
+        <Section n={4} title="More favourites and phrases" sub="As many as you like. Each one becomes its own menu option, and the menu learns which ones they pick.">
+          {items.map((r, i) => {
+            const info = categoryInfo(r.category);
+            const preview = r.text.trim() ? itemFromText(r.category, r.text).utterance : info.sentence(info.example);
+            const set = (patch: Partial<ItemRow>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+            return (
+              <div key={i} className="flex flex-col gap-2 rounded-2xl border border-zinc-200 p-3">
+                {/* phone: category + ✕ on one line, the item below; wider: all on one line */}
+                <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+                  <select className={`${input} !w-auto flex-1 sm:flex-none`} value={r.category} onChange={(e) => set({ category: e.target.value as CustomCategory })}>
+                    {CUSTOM_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  </select>
+                  <input className={`${input} order-last sm:order-none sm:flex-1`} value={r.text} placeholder={info.example} aria-label={info.prompt} onChange={(e) => set({ text: e.target.value })} />
+                  <button aria-label="Remove" className="rounded-xl px-3 text-zinc-400 hover:bg-zinc-200"
+                    onClick={() => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : [emptyItem()]))}>✕</button>
+                </div>
+                {r.category !== "people" && (
+                  <input className={`${input} text-sm`} value={r.sentence} placeholder={`Says: ${preview}`} aria-label="Sentence it says (optional)"
+                    onChange={(e) => set({ sentence: e.target.value })} />
+                )}
+              </div>
+            );
+          })}
+          <button className="self-start rounded-xl px-3 py-1 text-blue-700 hover:bg-blue-50"
+            onClick={() => setItems((xs) => [...xs, emptyItem(xs[xs.length - 1]?.category)])}>+ Add favourite</button>
+        </Section>
+
+        <Section n={5} title="Anything else" sub="One fact per line. Routines, health, history, what they enjoy.">
           <textarea className={input} rows={5} value={other} onChange={(e) => setOther(e.target.value)}
             placeholder={"Takes medicine at 8am and 8pm\nPhysio on Tuesdays, finds it tiring\nWas a bus captain for 25 years"} />
         </Section>

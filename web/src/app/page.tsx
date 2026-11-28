@@ -5,7 +5,8 @@ import menuJson from "@/data/menu.json";
 import seedLogsJson from "@/data/logs.json";
 import { Scanner } from "@/components/Scanner";
 import { AddKnowledgeQr } from "@/components/AddKnowledgeQr";
-import { buildMenuOptions, leafProbabilities } from "@/lib/ranking";
+import { buildMenuOptions, leafProbabilities, parseMore } from "@/lib/ranking";
+import { menuWithItems } from "@/lib/customItems";
 import { fillSlots, findNode, localIso, makeContext, pathTo, shortcutLabel } from "@/lib/menu";
 import { getDeviceLink, type LinkStatus } from "@/lib/device";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
@@ -112,6 +113,7 @@ export default function Home() {
   useEffect(() => { hiRef.current = hi; }, [hi]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   const vocab = useMemo(() => personaVocab(persona), [persona]);
+  const fullMenu = useMemo(() => menuWithItems(menu, persona.items), [persona]); // built-in menu + their own items
 
   const now = useCallback(() => {
     const d = new Date();
@@ -140,7 +142,7 @@ export default function Home() {
   const startMessage = () => { metrics.current = { steps: 0, presses: 0, start: Date.now() }; };
   const showList = (opts: ScanOption[]) => { setOptions(opts); setHi(0); metrics.current.steps += 1; };
   const menuOptions = (parent: string | null) => {
-    const opts = buildMenuOptions(menu, parent, logs, ctx(), now());
+    const opts = buildMenuOptions(fullMenu, parent, logs, ctx(), now());
     if (parent) return opts;
     const i = opts.findIndex((o) => o.kind === "back"); // "Spell it" goes last, just above Back
     opts.splice(i < 0 ? opts.length : i, 0, { key: "spell", kind: "spell", label: "Spell it…" });
@@ -185,7 +187,7 @@ export default function Home() {
   };
 
   const finishSend = async (nodeId: string) => {
-    const node = findNode(menu, nodeId);
+    const node = findNode(fullMenu, nodeId);
     if (!node) return;
     const base = fillSlots(node.utterance ?? node.label, persona);
     setMode("busy"); setBusyText(base); setOptions([]);
@@ -199,7 +201,7 @@ export default function Home() {
         text = (await res.json()).text || base;
       } catch { /* fall back to base */ }
     }
-    sayAndLog(text, "send", pathTo(menu, nodeId), null);
+    sayAndLog(text, "send", pathTo(fullMenu, nodeId), null);
     prevIntent.current = nodeId;
     toIdle();
   };
@@ -349,7 +351,8 @@ export default function Home() {
       return;
     }
     if (mode === "send" && level) {
-      const parent = level.includes(".") ? level.split(".").slice(0, -1).join(".") : null;
+      const more = parseMore(level); // a "More…" page goes back to its category
+      const parent = more ? more.base : level.includes(".") ? level.split(".").slice(0, -1).join(".") : null;
       setLevel(parent);
       showList(menuOptions(parent));
     } else toIdle();
@@ -418,11 +421,14 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const predictions = useMemo(
-    () => (mounted ? leafProbabilities(logs, makeContext(now(), partner, prevIntent.current), now()).slice(0, 5) : []),
+    () => (mounted ? leafProbabilities(logs, makeContext(now(), partner, prevIntent.current), now()).filter((x) => findNode(fullMenu, x.id)).slice(0, 5) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [logs, now, partner, mode, mounted],
+    [logs, now, partner, mode, mounted, fullMenu],
   );
-  const crumbs = level ? pathTo(menu, level).map((id) => findNode(menu, id)?.label).join(" › ") : "";
+  const crumbLevel = parseMore(level)?.base ?? level;
+  const crumbs = crumbLevel
+    ? pathTo(fullMenu, crumbLevel).map((id) => findNode(fullMenu, id)?.label).join(" › ") + (crumbLevel !== level ? " › More" : "")
+    : "";
 
   if (!know) {
     return <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-xl text-zinc-500">Loading…</div>;
@@ -551,7 +557,7 @@ export default function Home() {
               {predictions.map((p) => (
                 <li key={p.id} className="flex items-center gap-2">
                   <div className="h-2 rounded bg-amber-400" style={{ width: `${Math.round(p.p * 150)}px` }} />
-                  <span>{shortcutLabel(menu, p.id)}</span>
+                  <span>{shortcutLabel(fullMenu, p.id)}</span>
                   <span className="ml-auto text-zinc-400">{Math.round(p.p * 100)}%</span>
                 </li>
               ))}

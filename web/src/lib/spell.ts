@@ -49,7 +49,7 @@ was did does had has am been would could should let lets im dont cant its thats`
 export function personaVocab(persona: Persona): string[] {
   const out = new Set<string>();
   for (const p of persona.people) for (const t of p.name.split(/\s+/)) if (!/^dr\.?$/i.test(t)) out.add(t);
-  const text = [persona.summary, ...persona.facts.map((f) => `${f.text} ${f.slot?.value ?? ""}`)].join(" ");
+  const text = [persona.summary, ...persona.facts.map((f) => `${f.text} ${f.slot?.value ?? ""}`), ...(persona.items ?? []).map((i) => i.label)].join(" ");
   for (const w of text.match(/[A-Za-z][A-Za-z']+/g) ?? []) {
     if (w.length >= 3 && !COMMON.includes(w.toLowerCase())) out.add(w);
   }

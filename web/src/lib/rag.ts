@@ -5,6 +5,7 @@
  */
 import type { Persona, RagDoc } from "@/contracts";
 import { RAG_TOP_K } from "@/contracts";
+import { itemFacts } from "@/lib/customItems";
 
 const STOP = new Set(
   "a an the is are am was were be to of and or in on at for with do does did you your i me my it this that what how any some can could would will have has had please".split(" "),
@@ -43,7 +44,10 @@ export function buildDocs(
   persona: Persona,
   exchanges: { partnerSaid: string; text: string; partner: string | null }[],
 ): RagDoc[] {
-  const facts: RagDoc[] = persona.facts.map((f) => ({ id: f.id, source: "fact", text: f.text }));
+  const facts: RagDoc[] = [
+    ...persona.facts.map((f): RagDoc => ({ id: f.id, source: "fact", text: f.text })),
+    ...itemFacts(persona).map((text, i): RagDoc => ({ id: `item${i}`, source: "fact", text })),
+  ];
   const ex: RagDoc[] = exchanges.map((e, i) => ({
     id: `ex${i}`,
     source: "exchange",
