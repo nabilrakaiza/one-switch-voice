@@ -52,7 +52,7 @@ export default function Home() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busyText, setBusyText] = useState("");
   const [lastMsg, setLastMsg] = useState<{ text: string; steps: number; presses: number; ms: number } | null>(null);
-  const [ragDebug, setRagDebug] = useState<{ facts: string[]; exchanges: string[]; usedFallback: boolean } | null>(null);
+  const [ragDebug, setRagDebug] = useState<{ facts: string[]; exchanges: string[]; usedFallback: boolean; engine?: string; ms?: number } | null>(null);
   const [status, setStatus] = useState<LinkStatus>(link.status);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
@@ -510,7 +510,7 @@ export default function Home() {
 
           {ragDebug && (
             <div className="rounded-2xl bg-white p-4 text-xs shadow">
-              <h3 className="mb-1 text-sm font-semibold">Why these replies (RAG){ragDebug.usedFallback && " · fallback used"}</h3>
+              <h3 className="mb-1 text-sm font-semibold">Why these replies (RAG{ragDebug.engine && `: ${ragDebug.engine === "vector" ? "vector search" : "TF-IDF"}, ${ragDebug.ms} ms`}){ragDebug.usedFallback && " · fallback used"}</h3>
               <p className="font-semibold">Facts</p>
               <ul className="mb-2 list-disc pl-4">{ragDebug.facts.map((f, i) => <li key={i}>{f}</li>)}</ul>
               <p className="font-semibold">Similar past exchanges</p>

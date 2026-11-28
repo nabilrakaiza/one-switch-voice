@@ -147,7 +147,7 @@ export interface RagDoc {
   id: string;
   source: "fact" | "exchange";
   text: string;             // fact: fact.text | exchange: 'Partner: "<partnerSaid>" -> Me: "<text>"'
-  embedding?: number[];     // starter uses TF-IDF (no API); swap in API embeddings later if wanted
+  embedText?: string;       // what gets embedded (exchange: just the partner's question), defaults to text
 }
 
 export const RAG_TOP_K = 5;

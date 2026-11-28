@@ -2,14 +2,31 @@ import type { Persona, RepliesRequest, RepliesResponse } from "@/contracts";
 import personaJson from "@/data/persona.json";
 import { chatJson } from "@/lib/llm";
 import { buildDocs, retrieve } from "@/lib/rag";
+import { retrieveVector, warmUp } from "@/lib/vectorStore";
 
 const persona = personaJson as Persona;
 const FALLBACK = ["Yes", "No", "Not sure", "Can you repeat that?", "Give me a moment"];
+const VECTOR_TIMEOUT_MS = 2500;
+
+warmUp(); // load the embedding model in the background as soon as the route is imported
+
+/** Vector search (local embeddings + Orama), or TF-IDF if the model is missing / slow. */
+async function retrieveBest(query: string, docs: ReturnType<typeof buildDocs>) {
+  const t0 = Date.now();
+  try {
+    const timeout = new Promise<never>((_, rej) => setTimeout(() => rej(new Error("vector search timed out")), VECTOR_TIMEOUT_MS));
+    const r = await Promise.race([retrieveVector(query, docs), timeout]);
+    return { ...r, engine: "vector" as const, ms: Date.now() - t0 };
+  } catch (e) {
+    console.warn("vector RAG unavailable, using TF-IDF:", (e as Error).message);
+    return { ...retrieve(query, docs), scores: {}, engine: "tfidf" as const, ms: Date.now() - t0 };
+  }
+}
 
 export async function POST(req: Request) {
   const body = (await req.json()) as RepliesRequest;
   const docs = buildDocs(persona, body.pastExchanges ?? []);
-  const { facts, exchanges } = retrieve(body.partnerSaid, docs);
+  const { facts, exchanges, engine, ms } = await retrieveBest(body.partnerSaid, docs);
   const who = persona.people.find((p) => p.id === body.context.partner);
 
   const system = `You write reply suggestions for ${persona.name}, who cannot speak and picks one reply with a single switch.
@@ -42,5 +59,5 @@ Partner just said: "${body.partnerSaid}"`;
   const final: RepliesResponse = {
     replies: replies.length >= 3 ? replies : fallback.map((text) => ({ text })),
   };
-  return Response.json({ ...final, debug: { facts: facts.map((f) => f.text), exchanges: exchanges.map((e) => e.text), usedFallback: replies.length < 3 } });
+  return Response.json({ ...final, debug: { facts: facts.map((f) => f.text), exchanges: exchanges.map((e) => e.text), usedFallback: replies.length < 3, engine, ms } });
 }

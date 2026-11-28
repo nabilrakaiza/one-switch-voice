@@ -32,7 +32,7 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 
 **Answering someone (receiver mode)**
 - The partner talks (speech-to-text in Chrome) or types.
-- The app suggests replies based on what the user answered to similar questions before (TF-IDF retrieval) plus LLM suggestions, with Yes / No / Not sure always available.
+- The app suggests replies based on what the user answered to similar questions before (**vector RAG**, see below) plus LLM suggestions, with Yes / No / Not sure always available.
 
 **Spelling anything else (spell mode)**
 - Letter rows are ordered by frequency (ETAOIN first), so common letters take fewer steps.
@@ -58,7 +58,7 @@ flowchart LR
 
   subgraph App["Next.js web app (laptop / tablet)"]
     UI[Scanner UI] --> RANK[Adaptive ranking]
-    UI --> RAG[Reply retrieval]
+    UI --> RAG["Vector RAG<br/>(local embeddings + Orama)"]
     UI --> SPELL[Spell + prediction]
     UI --> TTS[Speech out]
     STT[Partner speech in] --> UI
@@ -81,9 +81,25 @@ weight = recency × time-of-day match × (1 + same partner + same previous need)
 
 So their usual coffee floats up around 7am with the morning helper, *"I'm in some pain"* floats up when the physio is there, and *"thank you"* floats up right after a request. If an option scores above 20% it becomes a shortcut at the very top.
 
+### Vector RAG (on-device)
+
+When the partner asks something, the app looks up how the user answered **similar** questions before and gives those to the LLM (and uses them directly if there's no LLM).
+
+- **Embeddings:** all-MiniLM-L6-v2 runs locally through transformers.js (384 dimensions, ~23 MB, ~2 ms per query on a laptop CPU). Nothing the partner says leaves the machine.
+- **Vector database:** [Orama](https://orama.com), in-process inside the Next.js server, with **hybrid search** (70% vector, 30% BM25 keyword) so names and exact phrases still count.
+- Past questions are embedded once and cached to disk. If the model can't load, it falls back to TF-IDF automatically.
+
+It matches meaning, not just words. On reworded partner questions (`npm run compare-rag`), the right past answer comes out on top **6 of 7** times, vs **2 of 7** with TF-IDF:
+
+| Partner says | Finds the past exchange |
+|---|---|
+| "Does anything hurt?" | "Any pain today?" |
+| "Shall we do your physio?" | "Ready to start the exercises?" |
+| "Feeling tired, ready for bed?" | "Do you want to sleep now?" |
+
 ### Works without AI
 
-With no API key (or no internet) everything still works. Phrases are spoken with persona details filled in, replies come from local retrieval, and spell mode uses local prediction. The LLM makes it nicer, not possible.
+With no API key (or no internet) everything still works. Phrases are spoken with persona details filled in, replies come from local vector retrieval, and spell mode uses local prediction. The LLM makes it nicer, not possible.
 
 ## Tech stack
 
@@ -94,6 +110,7 @@ With no API key (or no internet) everything still works. Phrases are spoken with
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
 | Device link | Web Serial API, MQTT over WebSockets (HiveMQ) |
 | AI | Gemini 3.5 Flash-Lite through the OpenAI-compatible API (~1 to 2 s per call) |
+| Retrieval | transformers.js (all-MiniLM-L6-v2, local), Orama vector database, hybrid search |
 | Speech | Web Speech API (speech synthesis + recognition) |
 
 ## Run it
@@ -117,7 +134,10 @@ npm run dev                  # http://localhost:3000, use Chrome
 ```bash
 npm run gen-logs   # regenerate a week of synthetic history
 npm run eval       # replay the last 3 days, writes src/data/eval.json
+npm run compare-rag  # TF-IDF vs vector retrieval on reworded questions
 ```
+
+The first run downloads the embedding model (~23 MB) into `web/.cache/`. Do this once before going offline.
 
 ## Project layout
 
@@ -125,9 +145,9 @@ npm run eval       # replay the last 3 days, writes src/data/eval.json
 contracts.ts        message + data formats shared by device and app
 firmware/           ESP32-S3 sketch, Wokwi circuit, wiring notes
 web/src/app/        UI (page.tsx) and API routes (phrase, replies, complete)
-web/src/lib/        ranking, retrieval, spell prediction, safety guard, device link, speech
+web/src/lib/        ranking, vector store + TF-IDF fallback, spell prediction, safety guard, device link, speech
 web/src/data/       menu, persona, usage logs, eval results
-web/scripts/        synthetic log generator + evaluation
+web/scripts/        synthetic log generator, evaluation, RAG comparison
 ```
 
 ## What's next
