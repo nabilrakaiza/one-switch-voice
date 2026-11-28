@@ -24,6 +24,12 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 
 ## What it does
 
+**Getting started for anyone (setup + live knowledge)**
+- The first screen asks **who this is for**: their name, how they talk, the people around them, their favourites (usual coffee, lunch, music...) and anything else. Only the name is required. Or load the demo person in one click.
+- While it runs, **anyone nearby can add knowledge from their phone**: scan the QR code on the main screen and type "Physio moved to Wednesdays" or add a new night nurse. The app picks it up within 3 seconds.
+- If a note changes a favourite ("She prefers barley water now"), the LLM spots it and updates the menu sentence, not just the notes.
+- Everything stays in one file on the laptop (`web/.data/knowledge.json`).
+
 **Saying something (sender mode)**
 - One press starts. Options are highlighted one at a time and a second press picks one.
 - The top of the menu shows up to 2 **predicted shortcuts**, ranked by time of day, who they're talking to and what they just asked for.
@@ -66,6 +72,7 @@ flowchart LR
 
   FW <-->|"JSON over USB Web Serial<br/>or MQTT over WiFi"| UI
   App -->|"/api/phrase, /api/replies, /api/complete"| LLM[Gemini Flash-Lite]
+  PHONE["Caregiver's phone<br/>(/add page)"] -->|"/api/knowledge"| App
 ```
 
 The device and app talk in newline-delimited JSON (`{"ev":"select"}`, `{"cmd":"flag","up":true}`), defined once in [`contracts.ts`](contracts.ts). At a booth or a bedside it runs over **USB with no WiFi**. MQTT is there for remote testing and the Wokwi simulator.
@@ -122,8 +129,11 @@ cp .env.example .env.local   # optional: add a Gemini API key
 npm run dev                  # http://localhost:3000, use Chrome
 ```
 
+- The first time, you land on **setup**: fill in the person, or click "Load the demo person" (Ahmad, with a week of history).
 - **Space** = switch press, **Backspace** = back, **H** = help. You can also click options.
 - In the header, pick who they're talking with and a demo time (07:00, 12:20, ...) to watch the menu adapt.
+- **+ Add knowledge** shows a QR code for `/add`. Phones need to be on the same WiFi (a phone hotspot works).
+- **Edit setup** changes the person later. Each person keeps their own history.
 - `/results` shows the speed comparison chart.
 
 **Connect the device**
@@ -144,8 +154,8 @@ The first run downloads the embedding model (~23 MB) into `web/.cache/`. Do this
 ```
 contracts.ts        message + data formats shared by device and app
 firmware/           ESP32-S3 sketch, Wokwi circuit, wiring notes
-web/src/app/        UI (page.tsx) and API routes (phrase, replies, complete)
-web/src/lib/        ranking, vector store + TF-IDF fallback, spell prediction, safety guard, device link, speech
+web/src/app/        UI (page.tsx), setup/, add/ (phone page), API routes (phrase, replies, complete, knowledge)
+web/src/lib/        ranking, knowledge store, vector store + TF-IDF fallback, spell prediction, safety guard, device link, speech
 web/src/data/       menu, persona, usage logs, eval results
 web/scripts/        synthetic log generator, evaluation, RAG comparison
 ```
@@ -155,6 +165,7 @@ web/scripts/        synthetic log generator, evaluation, RAG comparison
 - Test with real AAC users and their caregivers, and replace the synthetic persona with real (consented, local) history.
 - Prefetch the next menu level and LLM phrasing while the user is still scanning.
 - Run a small on-device or local model so nothing personal leaves the room.
+- A PIN or approval step on the phone page (today anyone on the same WiFi can add knowledge).
 
 ## Team
 

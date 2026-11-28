@@ -1,12 +1,12 @@
-import type { Persona, PhraseRequest, PhraseResponse } from "@/contracts";
-import personaJson from "@/data/persona.json";
+import type { PhraseRequest, PhraseResponse } from "@/contracts";
+import { currentPersona } from "@/lib/knowledgeStore";
 import { chatJson } from "@/lib/llm";
 import { checkPhrase, mustSpeakExactly } from "@/lib/phraseGuard";
 
-const persona = personaJson as Persona;
-
 export async function POST(req: Request) {
   const body = (await req.json()) as PhraseRequest;
+  const persona = await currentPersona();
+  const n = persona.name;
   const base = body.baseUtterance;
   const who = persona.people.find((p) => p.id === body.context.partner);
 
@@ -16,10 +16,10 @@ export async function POST(req: Request) {
   }
 
   const system = `You rewrite one sentence for ${persona.name}, who cannot speak. ${persona.summary}
-How he talks: ${persona.styleNotes}
+How ${n} talks: ${persona.styleNotes}
 Return JSON {"text":"..."}: ONE natural sentence, max 15 words, same meaning as the base sentence.
 Rules:
-- ${who ? `He is talking to ${who.name}. If you address anyone, address ONLY "${who.name}".` : "You don't know who he is talking to: do not address anyone by name."}
+- ${who ? `${n} is talking to ${who.name}. If you address anyone, address ONLY "${who.name}".` : `You don't know who ${n} is talking to: do not address anyone by name.`}
 - Never mention any other person.
 - Never add symptoms, body parts, places, times, amounts or any detail that is not in the base sentence.
 - If unsure, return the base sentence unchanged.`;

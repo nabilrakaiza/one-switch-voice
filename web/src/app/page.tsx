@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AppCommand, CompleteResponse, DeviceEvent, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
+import type { AppCommand, CompleteResponse, DeviceEvent, KnowledgeResponse, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
 import menuJson from "@/data/menu.json";
-import personaJson from "@/data/persona.json";
 import seedLogsJson from "@/data/logs.json";
 import { Scanner } from "@/components/Scanner";
+import { AddKnowledgeQr } from "@/components/AddKnowledgeQr";
 import { buildMenuOptions, leafProbabilities } from "@/lib/ranking";
 import { fillSlots, findNode, localIso, makeContext, pathTo, shortcutLabel } from "@/lib/menu";
 import { getDeviceLink, type LinkStatus } from "@/lib/device";
@@ -12,9 +12,10 @@ import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { LETTER_ROWS, addSpace, applyWord, deleteLast, localPredict, personaVocab, splitText, tidySentence } from "@/lib/spell";
 
 const menu = menuJson as MenuNode[];
-const persona = personaJson as Persona;
-const SEED_LOGS = seedLogsJson as LogEntry[];
-const LS_KEY = "aac-logs-v1";
+const SEED_LOGS = seedLogsJson as LogEntry[]; // Ahmad demo history, only used for the demo persona
+const NO_PERSONA: Persona = { name: "", summary: "", styleNotes: "", people: [], facts: [] };
+const logsKey = (profileId: string) => (profileId === "demo" ? "aac-logs-v1" : `aac-logs-${profileId}`);
+const KNOWLEDGE_POLL_MS = 3000;
 
 type Mode = "idle" | "send" | "reply" | "spell" | "busy";
 type SpellView = "main" | "edit" | number; // number = open letter row
@@ -29,15 +30,53 @@ const TIME_PRESETS: [string, string][] = [
 export default function Home() {
   const link = useMemo(() => getDeviceLink(), []);
 
+  // ---------- live knowledge (set up on /setup, added to from /add on any phone) ----------
+  const [know, setKnow] = useState<KnowledgeResponse | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const versionRef = useRef(-1);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const k = (await (await fetch("/api/knowledge", { cache: "no-store" })).json()) as KnowledgeResponse;
+        if (!alive) return;
+        if (!k.persona) { window.location.replace("/setup"); return; }
+        if (k.version !== versionRef.current) {
+          if (versionRef.current >= 0 && k.lastChange) setToast(k.lastChange); // changed while running
+          versionRef.current = k.version;
+          setKnow(k);
+        }
+      } catch { /* server busy or offline: keep what we have */ }
+    };
+    void load();
+    const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, KNOWLEDGE_POLL_MS);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(id);
+  }, [toast]);
+  const persona = know?.persona ?? NO_PERSONA;
+  const profileId = know?.profileId ?? "";
+  const LS_KEY = logsKey(profileId);
+
   // ---------- data ----------
   const [userLogs, setUserLogs] = useState<LogEntry[]>([]);
   useEffect(() => {
-    try { setUserLogs(JSON.parse(localStorage.getItem(LS_KEY) || "[]")); } catch { /* ignore */ }
-  }, []);
-  const logs = useMemo(() => [...SEED_LOGS, ...userLogs], [userLogs]);
+    if (!profileId) return;
+    try { setUserLogs(JSON.parse(localStorage.getItem(logsKey(profileId)) || "[]")); } catch { setUserLogs([]); }
+  }, [profileId]);
+  const logs = useMemo(() => [...(know?.demo ? SEED_LOGS : []), ...userLogs], [userLogs, know?.demo]);
 
   // ---------- settings ----------
-  const [partner, setPartner] = useState<string | null>("maria");
+  const [partner, setPartner] = useState<string | null>(null);
+  // keep the partner valid when people are added or removed (default: the first person)
+  useEffect(() => {
+    if (!know?.persona) return;
+    const ids = know.persona.people.map((p) => p.id);
+    setPartner((cur) => (cur && ids.includes(cur) ? cur : ids[0] ?? null));
+  }, [know]);
   const [timePreset, setTimePreset] = useState("real");
   const [scanMs, setScanMs] = useState(1200);
   const [useLlmPhrasing, setUseLlmPhrasing] = useState(true);
@@ -72,7 +111,7 @@ export default function Home() {
   const modeRef = useRef<Mode>("idle");
   useEffect(() => { hiRef.current = hi; }, [hi]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
-  const vocab = useMemo(() => personaVocab(persona), []);
+  const vocab = useMemo(() => personaVocab(persona), [persona]);
 
   const now = useCallback(() => {
     const d = new Date();
@@ -385,12 +424,23 @@ export default function Home() {
   );
   const crumbs = level ? pathTo(menu, level).map((id) => findNode(menu, id)?.label).join(" › ") : "";
 
+  if (!know) {
+    return <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-xl text-zinc-500">Loading…</div>;
+  }
+
   return (
     <div className="min-h-screen bg-zinc-100 text-zinc-900">
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-emerald-700 px-6 py-3 text-lg text-white shadow-xl">
+          ✓ {toast}
+        </div>
+      )}
       {/* ---------- top bar ---------- */}
       <header className="flex flex-wrap items-center gap-3 border-b bg-white px-6 py-3 text-sm">
         <span className="text-lg font-bold">One-switch talker</span>
-        <span className="text-zinc-500">for {persona.name}</span>
+        <span className="text-zinc-500">for {persona.name}{know?.demo && " (demo)"}</span>
+        <a className="rounded border px-2 py-1 text-zinc-600 hover:bg-zinc-50" href="/setup">Edit setup</a>
+        <AddKnowledgeQr lanUrl={know?.lanUrl ?? null} />
         <label className="ml-4">Talking with{" "}
           <select className="rounded border px-2 py-1" value={partner ?? ""} onChange={(e) => setPartner(e.target.value || null)}>
             <option value="">Unknown</option>
@@ -496,7 +546,7 @@ export default function Home() {
           </div>
 
           <div className="rounded-2xl bg-white p-4 shadow">
-            <h3 className="mb-2 font-semibold">What he probably wants now</h3>
+            <h3 className="mb-2 font-semibold">What {persona.name} probably wants now</h3>
             <ul className="text-sm">
               {predictions.map((p) => (
                 <li key={p.id} className="flex items-center gap-2">
@@ -520,7 +570,7 @@ export default function Home() {
 
           <div className="flex gap-3 text-xs text-zinc-500">
             <a className="underline" href="/results">Results chart</a>
-            <button className="underline" onClick={() => { localStorage.removeItem(LS_KEY); setUserLogs([]); }}>Reset demo data</button>
+            <button className="underline" onClick={() => { localStorage.removeItem(LS_KEY); setUserLogs([]); }}>Reset history</button>
             <span>{logs.length} logs</span>
           </div>
         </aside>
