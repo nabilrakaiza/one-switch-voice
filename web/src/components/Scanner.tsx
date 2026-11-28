@@ -22,20 +22,25 @@ const KIND_TAG: Partial<Record<ScanOption["kind"], string>> = {
 
 /** Presentational: the page owns the highlight timer and the selection logic. */
 export function Scanner({
-  options, highlight, onPick,
-}: { options: ScanOption[]; highlight: number; onPick: (i: number) => void }) {
+  options, highlight, onPick, dwellMs, big = false,
+}: { options: ScanOption[]; highlight: number; onPick: (i: number) => void; dwellMs?: number; big?: boolean }) {
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className={`flex flex-col ${big ? "gap-4" : "gap-3"}`}>
       {options.map((o, i) => {
         const on = i === highlight;
         return (
           <li key={o.key}>
             <button
               onClick={() => onPick(i)}
-              className={`w-full rounded-2xl border-2 px-6 py-4 text-left text-2xl font-semibold transition-all ${KIND_STYLE[o.kind]} ${
-                on ? "scale-[1.02] ring-8 ring-blue-500 shadow-xl" : "opacity-70"
+              className={`relative w-full overflow-hidden rounded-2xl border-2 text-left font-semibold transition-all ${big ? "px-8 py-6 text-4xl" : "px-6 py-4 text-2xl"} ${KIND_STYLE[o.kind]} ${
+                on ? "scale-[1.02] ring-8 ring-blue-500 shadow-xl" : "opacity-60"
               }`}
             >
+              {/* how long until the highlight moves on */}
+              {on && dwellMs && (
+                <span key={`${o.key}-${highlight}`} className="absolute bottom-0 left-0 h-1.5 bg-blue-500"
+                  style={{ animation: `dwell ${dwellMs}ms linear forwards` }} />
+              )}
               <span>{o.label}</span>
               {KIND_TAG[o.kind] && (
                 <span className="ml-3 rounded-full bg-black/10 px-2 py-0.5 align-middle text-sm font-medium">{KIND_TAG[o.kind]}</span>

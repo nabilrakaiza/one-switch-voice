@@ -8,25 +8,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { LogEntry, MenuNode } from "../src/contracts";
 import { buildMenuOptions } from "../src/lib/ranking";
+import { letterCost } from "../src/lib/letterCost";
 
 const menu: MenuNode[] = JSON.parse(readFileSync("src/data/menu.json", "utf8"));
 const logs: LogEntry[] = JSON.parse(readFileSync("src/data/logs.json", "utf8"));
 const TEST_FROM = "2026-11-25"; // replay the last 3 days, train on everything before each message
 const SEC_PER_STEP = 1;
-
-// Row-column letter scanning on a 6x6 board, most frequent letters top-left (a generous baseline).
-const BOARD = " etaoinshrdlcumwfgypbvkjxqz.,?'!0123".split("");
-function letterCost(text: string): { steps: number; selections: number } {
-  let steps = 0, selections = 0;
-  for (const ch of text.toLowerCase()) {
-    const i = BOARD.indexOf(ch);
-    if (i < 0) continue;
-    steps += Math.floor(i / 6) + 1 + (i % 6) + 1; // scan rows, then columns
-    selections += 2;
-  }
-  steps += 1; selections += 1; // "speak" key
-  return { steps, selections };
-}
 
 function menuCost(target: LogEntry, history: LogEntry[], adaptive: boolean) {
   const now = new Date(target.ts);
