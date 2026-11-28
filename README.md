@@ -24,15 +24,21 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 
 ## What it does
 
+**Getting started for anyone (setup + live knowledge)**
+- The first screen asks **who this is for**: their name, how they talk, the people around them, their favourites (usual coffee, lunch, music...) and anything else. Only the name is required. Or load the demo person in one click.
+- While it runs, **anyone nearby can add knowledge from their phone**: scan the QR code on the main screen and type "Physio moved to Wednesdays" or add a new night nurse. The app picks it up within 3 seconds.
+- If a note changes a favourite ("She prefers barley water now"), the LLM spots it and updates the menu sentence, not just the notes.
+- Everything stays in one file on the laptop (`web/.data/knowledge.json`).
+
 **Saying something (sender mode)**
 - One press starts. Options are highlighted one at a time and a second press picks one.
 - The top of the menu shows up to 2 **predicted shortcuts**, ranked by time of day, who they're talking to and what they just asked for.
 - An LLM turns the picked phrase into a natural sentence in the user's own voice, then the app speaks it aloud.
-- A **safety guard** blocks the AI from adding symptoms, body parts or people's names that weren't there. Health and bathroom requests are always spoken exactly as picked.
+- A **safety guard** makes sure the spoken sentence means exactly what was picked. It blocks added symptoms, body parts or other people's names, and catches **meaning drift**: every key word must survive ("iced", "tired", the dish) and at most one new word may appear, so a strong style like "mixes in Hokkien" can't turn "iced coffee" into "iced coffee, no sugar". Anything rejected is spoken as the plain menu sentence. Health and bathroom requests are always spoken exactly as picked. `npm run eval-phrase` checks every menu sentence for 3 different personas.
 
 **Answering someone (receiver mode)**
 - The partner talks (speech-to-text in Chrome) or types.
-- The app suggests replies based on what the user answered to similar questions before (TF-IDF retrieval) plus LLM suggestions, with Yes / No / Not sure always available.
+- The app suggests replies based on what the user answered to similar questions before (**vector RAG**, see below) plus LLM suggestions, with Yes / No / Not sure always available.
 
 **Spelling anything else (spell mode)**
 - Letter rows are ordered by frequency (ETAOIN first), so common letters take fewer steps.
@@ -58,7 +64,7 @@ flowchart LR
 
   subgraph App["Next.js web app (laptop / tablet)"]
     UI[Scanner UI] --> RANK[Adaptive ranking]
-    UI --> RAG[Reply retrieval]
+    UI --> RAG["Vector RAG<br/>(local embeddings + Orama)"]
     UI --> SPELL[Spell + prediction]
     UI --> TTS[Speech out]
     STT[Partner speech in] --> UI
@@ -66,6 +72,7 @@ flowchart LR
 
   FW <-->|"JSON over USB Web Serial<br/>or MQTT over WiFi"| UI
   App -->|"/api/phrase, /api/replies, /api/complete"| LLM[Gemini Flash-Lite]
+  PHONE["Caregiver's phone<br/>(/add page)"] -->|"/api/knowledge"| App
 ```
 
 The device and app talk in newline-delimited JSON (`{"ev":"select"}`, `{"cmd":"flag","up":true}`), defined once in [`contracts.ts`](contracts.ts). At a booth or a bedside it runs over **USB with no WiFi**. MQTT is there for remote testing and the Wokwi simulator.
@@ -81,9 +88,25 @@ weight = recency × time-of-day match × (1 + same partner + same previous need)
 
 So their usual coffee floats up around 7am with the morning helper, *"I'm in some pain"* floats up when the physio is there, and *"thank you"* floats up right after a request. If an option scores above 20% it becomes a shortcut at the very top.
 
+### Vector RAG (on-device)
+
+When the partner asks something, the app looks up how the user answered **similar** questions before and gives those to the LLM (and uses them directly if there's no LLM).
+
+- **Embeddings:** all-MiniLM-L6-v2 runs locally through transformers.js (384 dimensions, ~23 MB, ~2 ms per query on a laptop CPU). Nothing the partner says leaves the machine.
+- **Vector database:** [Orama](https://orama.com), in-process inside the Next.js server, with **hybrid search** (70% vector, 30% BM25 keyword) so names and exact phrases still count.
+- Past questions are embedded once and cached to disk. If the model can't load, it falls back to TF-IDF automatically.
+
+It matches meaning, not just words. On reworded partner questions (`npm run compare-rag`), the right past answer comes out on top **6 of 7** times, vs **2 of 7** with TF-IDF:
+
+| Partner says | Finds the past exchange |
+|---|---|
+| "Does anything hurt?" | "Any pain today?" |
+| "Shall we do your physio?" | "Ready to start the exercises?" |
+| "Feeling tired, ready for bed?" | "Do you want to sleep now?" |
+
 ### Works without AI
 
-With no API key (or no internet) everything still works. Phrases are spoken with persona details filled in, replies come from local retrieval, and spell mode uses local prediction. The LLM makes it nicer, not possible.
+With no API key (or no internet) everything still works. Phrases are spoken with persona details filled in, replies come from local vector retrieval, and spell mode uses local prediction. The LLM makes it nicer, not possible.
 
 ## Tech stack
 
@@ -94,6 +117,7 @@ With no API key (or no internet) everything still works. Phrases are spoken with
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
 | Device link | Web Serial API, MQTT over WebSockets (HiveMQ) |
 | AI | Gemini 3.5 Flash-Lite through the OpenAI-compatible API (~1 to 2 s per call) |
+| Retrieval | transformers.js (all-MiniLM-L6-v2, local), Orama vector database, hybrid search |
 | Speech | Web Speech API (speech synthesis + recognition) |
 
 ## Run it
@@ -105,8 +129,11 @@ cp .env.example .env.local   # optional: add a Gemini API key
 npm run dev                  # http://localhost:3000, use Chrome
 ```
 
+- The first time, you land on **setup**: fill in the person, or click "Load the demo person" (Ahmad, with a week of history).
 - **Space** = switch press, **Backspace** = back, **H** = help. You can also click options.
 - In the header, pick who they're talking with and a demo time (07:00, 12:20, ...) to watch the menu adapt.
+- **+ Add knowledge** shows a QR code for `/add`. Phones need to be on the same WiFi (a phone hotspot works).
+- **Edit setup** changes the person later. Each person keeps their own history.
 - `/results` shows the speed comparison chart.
 
 **Connect the device**
@@ -117,17 +144,20 @@ npm run dev                  # http://localhost:3000, use Chrome
 ```bash
 npm run gen-logs   # regenerate a week of synthetic history
 npm run eval       # replay the last 3 days, writes src/data/eval.json
+npm run compare-rag  # TF-IDF vs vector retrieval on reworded questions
 ```
+
+The first run downloads the embedding model (~23 MB) into `web/.cache/`. Do this once before going offline.
 
 ## Project layout
 
 ```
 contracts.ts        message + data formats shared by device and app
 firmware/           ESP32-S3 sketch, Wokwi circuit, wiring notes
-web/src/app/        UI (page.tsx) and API routes (phrase, replies, complete)
-web/src/lib/        ranking, retrieval, spell prediction, safety guard, device link, speech
+web/src/app/        UI (page.tsx), setup/, add/ (phone page), API routes (phrase, replies, complete, knowledge)
+web/src/lib/        ranking, knowledge store, vector store + TF-IDF fallback, spell prediction, safety guard, device link, speech
 web/src/data/       menu, persona, usage logs, eval results
-web/scripts/        synthetic log generator + evaluation
+web/scripts/        synthetic log generator, evaluation, RAG comparison
 ```
 
 ## What's next
@@ -135,6 +165,7 @@ web/scripts/        synthetic log generator + evaluation
 - Test with real AAC users and their caregivers, and replace the synthetic persona with real (consented, local) history.
 - Prefetch the next menu level and LLM phrasing while the user is still scanning.
 - Run a small on-device or local model so nothing personal leaves the room.
+- A PIN or approval step on the phone page (today anyone on the same WiFi can add knowledge).
 
 ## Team
 

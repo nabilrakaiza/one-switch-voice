@@ -138,6 +138,33 @@ export interface PersonaFact {
   tags?: string[];          // "food", "medical", "family", "routine"
 }
 
+/** Live knowledge: set up on /setup, added to mid-run from /add (any phone on the same WiFi). */
+export interface Knowledge {
+  persona: Persona | null;  // null = not set up yet, the app sends you to /setup
+  demo: boolean;            // true = the Ahmad demo persona (uses the seed logs)
+  profileId: string;        // new id per setup, so each person's logs are kept apart
+  version: number;          // +1 on every change, the app polls it
+  updatedAt: string;
+  lastChange?: string;      // human-readable, e.g. 'Added fact: "Physio moved to Wednesdays"'
+}
+
+/** POST /api/knowledge */
+export type KnowledgeAction =
+  | { action: "setup"; persona: Persona }
+  | { action: "loadDemo" }
+  | { action: "addFact"; text: string }
+  | { action: "setSlot"; key: string; value: string }
+  | { action: "addPerson"; name: string; relation: string }
+  | { action: "removeFact"; id: string }
+  | { action: "removePerson"; id: string }
+  | { action: "reset" };
+
+/** GET /api/knowledge and every POST answer */
+export interface KnowledgeResponse extends Knowledge {
+  lanUrl: string | null;    // http://192.168.x.x:3000 for the QR code, null if not on a network
+  error?: string;
+}
+
 /* =====================================================================
  * 6. RAG
  * Two in-memory collections, cosine similarity, no vector DB.
@@ -147,7 +174,7 @@ export interface RagDoc {
   id: string;
   source: "fact" | "exchange";
   text: string;             // fact: fact.text | exchange: 'Partner: "<partnerSaid>" -> Me: "<text>"'
-  embedding?: number[];     // starter uses TF-IDF (no API); swap in API embeddings later if wanted
+  embedText?: string;       // what gets embedded (exchange: just the partner's question), defaults to text
 }
 
 export const RAG_TOP_K = 5;

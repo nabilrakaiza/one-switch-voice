@@ -1,26 +1,26 @@
-import type { CompleteRequest, CompleteResponse, Persona } from "@/contracts";
-import personaJson from "@/data/persona.json";
+import type { CompleteRequest, CompleteResponse } from "@/contracts";
+import { currentPersona } from "@/lib/knowledgeStore";
 import { chatJson } from "@/lib/llm";
 import { fitsPartial, fitsTyped, splitText } from "@/lib/spell";
 
-const persona = personaJson as Persona;
-
 export async function POST(req: Request) {
   const body = (await req.json()) as CompleteRequest;
+  const persona = await currentPersona();
+  const n = persona.name;
   const text = body.text ?? "";
   const { done, partial } = splitText(text);
   const wantSentence = done.length >= 2;
   const who = persona.people.find((p) => p.id === body.context.partner);
 
-  const system = `You predict what ${persona.name} is typing. He cannot speak and spells letter by letter with ONE switch, so every correct guess saves him a lot of time.
-About him: ${persona.summary}
-How he talks: ${persona.styleNotes}
+  const system = `You predict what ${n} is typing. ${n} cannot speak and spells letter by letter with ONE switch, so every correct guess saves a lot of time.
+About ${n}: ${persona.summary}
+How ${n} talks: ${persona.styleNotes}
 Facts:
 ${persona.facts.map((f) => `- ${f.text}`).join("\n")}
 Return JSON {"words":["...","...","..."]${wantSentence ? `,"sentence":"..."` : ""}}.
 - words: the 3 most likely ${partial ? `completions of the unfinished last word "${partial}" (each MUST start with "${partial}")` : "NEXT words"}, most likely first, one word each.${
     wantSentence
-      ? `\n- sentence: the single most likely full message. It MUST start with exactly the words already typed, in the same order, then finish the thought. Max 15 words, first person, in his voice, normal capitalization.`
+      ? `\n- sentence: the single most likely full message. It MUST start with exactly the words already typed, in the same order, then finish the thought. Max 15 words, first person, in ${n}'s voice, normal capitalization.`
       : ""
   }`;
 
@@ -31,7 +31,7 @@ Typed so far: "${text}"`;
 
   const out = await chatJson<{ words?: unknown; sentence?: unknown }>(system, user, 2500);
 
-  // Validate: only keep predictions that really continue what he typed.
+  // Validate: only keep predictions that really continue what was typed.
   const words = (Array.isArray(out?.words) ? out.words : [])
     .filter((w): w is string => typeof w === "string")
     .map((w) => w.trim())

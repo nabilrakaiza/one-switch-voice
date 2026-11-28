@@ -1,12 +1,12 @@
 "use client";
 /**
  * What the system knows about the user before day one: set up once by family or a carer.
- * Read from data/persona.json (the same data the ranking, the phrasing AI and spell mode use).
+ * Live from /api/knowledge (edited on /setup or from a phone on /add): the same data the ranking, the phrasing AI and spell mode use).
  */
 import type { Persona } from "@/contracts";
 
 const GROUPS: [string, string][] = [
-  ["routine", "Daily routine"], ["food", "Food & drink"], ["hobby", "Likes"],
+  ["added", "Added recently"], ["routine", "Daily routine"], ["food", "Food & drink"], ["hobby", "Likes"],
   ["medical", "Health"], ["family", "Family"], ["life", "Life story"],
 ];
 
@@ -16,7 +16,11 @@ export function ProfileCard({ persona, compact = false }: { persona: Persona; co
     const facts = persona.facts.filter((f) => !used.has(f.id) && f.tags?.includes(tag));
     facts.forEach((f) => used.add(f.id));
     return { title, facts };
-  }).filter((g) => g.facts.length);
+  });
+  // facts with no known tag (e.g. typed in on /setup) still show
+  const rest = persona.facts.filter((f) => !used.has(f.id));
+  if (rest.length) groups.push({ title: "Other", facts: rest });
+  const shown = groups.filter((g) => g.facts.length);
 
   return (
     <div className="rounded-2xl bg-white p-4 shadow">
@@ -30,7 +34,7 @@ export function ProfileCard({ persona, compact = false }: { persona: Persona; co
         </div>
       </div>
       <p className="mt-3 text-sm">{persona.summary}</p>
-      <p className="mt-1 text-sm text-zinc-600"><b>How he talks:</b> {persona.styleNotes}</p>
+      <p className="mt-1 text-sm text-zinc-600"><b>How {persona.name} talks:</b> {persona.styleNotes}</p>
 
       <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">People</p>
       <div className="mt-1 flex flex-wrap gap-1">
@@ -46,10 +50,10 @@ export function ProfileCard({ persona, compact = false }: { persona: Persona; co
           <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-zinc-400">
             Habits and facts ({persona.facts.length})
           </summary>
-          <FactGroups groups={groups} />
+          <FactGroups groups={shown} />
         </details>
       ) : (
-        <FactGroups groups={groups} />
+        <FactGroups groups={shown} />
       )}
     </div>
   );

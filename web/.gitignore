@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local embedding model + embeddings cache (vector RAG)
+/.cache/
+
+# live knowledge about the person (stays on this laptop)
+/.data/

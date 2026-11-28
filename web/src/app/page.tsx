@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AppCommand, CompleteResponse, DeviceEvent, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
+import type { AppCommand, CompleteResponse, DeviceEvent, KnowledgeResponse, LogEntry, MenuNode, Persona, RepliesRequest, ScanOption } from "@/contracts";
 import menuJson from "@/data/menu.json";
-import personaJson from "@/data/persona.json";
 import seedLogsJson from "@/data/logs.json";
 import { Scanner } from "@/components/Scanner";
+import { AddKnowledgeQr } from "@/components/AddKnowledgeQr";
 import { VirtualDevice } from "@/components/VirtualDevice";
 import { ProfileCard } from "@/components/ProfileCard";
 import { getVirtualDevice } from "@/lib/virtualDevice";
@@ -16,9 +16,10 @@ import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { LETTER_ROWS, addSpace, applyWord, deleteLast, localPredict, personaVocab, splitText, tidySentence } from "@/lib/spell";
 
 const menu = menuJson as MenuNode[];
-const persona = personaJson as Persona;
-const SEED_LOGS = seedLogsJson as LogEntry[];
-const LS_KEY = "aac-logs-v1";
+const SEED_LOGS = seedLogsJson as LogEntry[]; // Ahmad demo history, only used for the demo persona
+const NO_PERSONA: Persona = { name: "", summary: "", styleNotes: "", people: [], facts: [] };
+const logsKey = (profileId: string) => (profileId === "demo" ? "aac-logs-v1" : `aac-logs-${profileId}`);
+const KNOWLEDGE_POLL_MS = 3000;
 
 type Mode = "idle" | "send" | "reply" | "spell" | "busy";
 type SpellView = "main" | "edit" | number; // number = open letter row
@@ -40,30 +41,71 @@ export default function Home() {
   useEffect(() => { if (localStorage.getItem("aac-view") === "user") setView("user"); }, []);
   const switchView = (v: View) => { setView(v); try { localStorage.setItem("aac-view", v); } catch { /* ignore */ } };
 
-  // ---------- data ----------
-  // "week": the simulated week of history + what was said here. "day1": a new user, only what was said here.
-  const [history, setHistory] = useState<History>("week");
-  useEffect(() => { if (localStorage.getItem("aac-history") === "day1") setHistory("day1"); }, []);
-  const logsKey = history === "day1" ? `${LS_KEY}-day1` : LS_KEY;
-  const [userLogs, setUserLogs] = useState<LogEntry[]>([]);
+  // ---------- live knowledge (set up on /setup, added to from /add on any phone) ----------
+  const [know, setKnow] = useState<KnowledgeResponse | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const versionRef = useRef(-1);
   useEffect(() => {
-    try { setUserLogs(JSON.parse(localStorage.getItem(logsKey) || "[]")); } catch { setUserLogs([]); }
-  }, [logsKey]);
-  const logs = useMemo(() => (history === "day1" ? userLogs : [...SEED_LOGS, ...userLogs]), [userLogs, history]);
-  const switchHistory = (h: History) => { setHistory(h); setLearned([]); try { localStorage.setItem("aac-history", h); } catch { /* ignore */ } };
-  const resetLogs = () => { localStorage.removeItem(logsKey); setUserLogs([]); setLearned([]); };
-
-  // what the ranking learned from each message said in this session
-  const [learned, setLearned] = useState<Learned[]>([]);
-  const [toast, setToast] = useState<Learned | null>(null);
+    let alive = true;
+    const load = async () => {
+      try {
+        const k = (await (await fetch("/api/knowledge", { cache: "no-store" })).json()) as KnowledgeResponse;
+        if (!alive) return;
+        if (!k.persona) { window.location.replace("/setup"); return; }
+        if (k.version !== versionRef.current) {
+          if (versionRef.current >= 0 && k.lastChange) setToast(k.lastChange); // changed while running
+          versionRef.current = k.version;
+          setKnow(k);
+        }
+      } catch { /* server busy or offline: keep what we have */ }
+    };
+    void load();
+    const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, KNOWLEDGE_POLL_MS);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(id);
   }, [toast]);
+  const persona = know?.persona ?? NO_PERSONA;
+  const profileId = know?.profileId ?? "";
+  const LS_KEY = logsKey(profileId);
+
+  // ---------- data ----------
+  // Demo persona only: "week" = the simulated week of history + what was said here,
+  // "day1" = a brand-new user, only what was said here (kept in its own store).
+  // Any other profile only has its own history, so the toggle does not apply.
+  const [history, setHistory] = useState<History>("week");
+  useEffect(() => { if (localStorage.getItem("aac-history") === "day1") setHistory("day1"); }, []);
+  const day1 = !!know?.demo && history === "day1";
+  const storeKey = day1 ? `${LS_KEY}-day1` : LS_KEY;
+  const [userLogs, setUserLogs] = useState<LogEntry[]>([]);
+  useEffect(() => {
+    if (!profileId) return;
+    try { setUserLogs(JSON.parse(localStorage.getItem(storeKey) || "[]")); } catch { setUserLogs([]); }
+  }, [profileId, storeKey]);
+  const logs = useMemo(() => [...(know?.demo && !day1 ? SEED_LOGS : []), ...userLogs], [userLogs, know?.demo, day1]);
+  const switchHistory = (h: History) => { setHistory(h); setLearned([]); try { localStorage.setItem("aac-history", h); } catch { /* ignore */ } };
+  const resetLogs = () => { localStorage.removeItem(storeKey); setUserLogs([]); setLearned([]); };
+
+  // what the ranking learned from each message said in this session
+  const [learned, setLearned] = useState<Learned[]>([]);
+  const [learnedToast, setLearnedToast] = useState<Learned | null>(null);
+  useEffect(() => {
+    if (!learnedToast) return;
+    const id = setTimeout(() => setLearnedToast(null), 5000);
+    return () => clearTimeout(id);
+  }, [learnedToast]);
 
   // ---------- settings ----------
-  const [partner, setPartner] = useState<string | null>("maria");
+  const [partner, setPartner] = useState<string | null>(null);
+  // keep the partner valid when people are added or removed (default: the first person)
+  useEffect(() => {
+    if (!know?.persona) return;
+    const ids = know.persona.people.map((p) => p.id);
+    setPartner((cur) => (cur && ids.includes(cur) ? cur : ids[0] ?? null));
+  }, [know]);
   const [timePreset, setTimePreset] = useState("real");
   const [scanMs, setScanMs] = useState(1200);
   const [useLlmPhrasing, setUseLlmPhrasing] = useState(true);
@@ -78,7 +120,7 @@ export default function Home() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busyText, setBusyText] = useState("");
   const [lastMsg, setLastMsg] = useState<{ text: string; steps: number; presses: number; ms: number } | null>(null);
-  const [ragDebug, setRagDebug] = useState<{ facts: string[]; exchanges: string[]; usedFallback: boolean } | null>(null);
+  const [ragDebug, setRagDebug] = useState<{ facts: string[]; exchanges: string[]; usedFallback: boolean; engine?: string; ms?: number } | null>(null);
   const [status, setStatus] = useState<LinkStatus>(link.status);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
@@ -98,7 +140,7 @@ export default function Home() {
   const modeRef = useRef<Mode>("idle");
   useEffect(() => { hiRef.current = hi; }, [hi]);
   useEffect(() => { modeRef.current = mode; }, [mode]);
-  const vocab = useMemo(() => personaVocab(persona), []);
+  const vocab = useMemo(() => personaVocab(persona), [persona]);
 
   const now = useCallback(() => {
     const d = new Date();
@@ -143,7 +185,7 @@ export default function Home() {
   const addLog = (entry: LogEntry) => {
     setUserLogs((prev) => {
       const next = [...prev, entry];
-      try { localStorage.setItem(logsKey, JSON.stringify(next)); } catch { /* ignore */ }
+      try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
   };
@@ -174,7 +216,7 @@ export default function Home() {
         becameShortcut: !isShortcut(logs) && isShortcut([...logs, entry]),
       };
       setLearned((l) => [item, ...l].slice(0, 20));
-      setToast(item);
+      setLearnedToast(item);
     }
     setTurns((t) => [...t, { who: "me" as const, text }].slice(-12));
     setLastMsg({ text, steps: m.steps, presses: m.presses, ms });
@@ -429,7 +471,12 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [logs, now, partner, mode, mounted],
   );
+  const [setupOpen, setSetupOpen] = useState(false);
   const crumbs = level ? pathTo(menu, level).map((id) => findNode(menu, id)?.label).join(" › ") : "";
+
+  if (!know) {
+    return <div className="flex min-h-screen items-center justify-center bg-zinc-100 text-xl text-zinc-500">Loading…</div>;
+  }
 
   // "Why this order": the context the ranking uses right now
   const ctxNow = mounted ? now() : null;
@@ -447,7 +494,6 @@ export default function Home() {
 
   const demo = view === "demo";
   const big = !demo;
-  const [setupOpen, setSetupOpen] = useState(false);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
 
   const learnedList = (
@@ -524,6 +570,12 @@ export default function Home() {
     </div>
   );
 
+  const knowledgeToast = toast && (
+    <div className="fixed top-20 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-sky-700 px-6 py-3 text-lg text-white shadow-xl">
+      ✓ {toast}
+    </div>
+  );
+
   const helpBanner = help && (
     <div className="flex items-center justify-between bg-red-600 px-6 py-4 text-2xl font-bold text-white">
       <span className="animate-pulse">🚨 {persona.name} needs help</span>
@@ -553,6 +605,7 @@ export default function Home() {
           </div>
         </header>
         {helpBanner}
+        {knowledgeToast}
         <main className="flex flex-1 items-start">{screen}</main>
 
         {/* for family / carers: what it knows, what it learned, and pairing the switch */}
@@ -561,7 +614,11 @@ export default function Home() {
             <div className="mx-auto flex max-w-3xl flex-col gap-4" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between text-white">
                 <h2 className="text-xl font-bold">Profile &amp; setup <span className="font-normal text-white/70">for family and carers</span></h2>
-                <button className="rounded-full bg-white px-4 py-1 text-zinc-900" onClick={() => setSetupOpen(false)}>Done</button>
+                <div className="flex items-center gap-2">
+                  <AddKnowledgeQr lanUrl={know.lanUrl ?? null} />
+                  <a className="rounded-full bg-white/90 px-4 py-1 text-zinc-900" href="/setup">Edit profile</a>
+                  <button className="rounded-full bg-white px-4 py-1 text-zinc-900" onClick={() => setSetupOpen(false)}>Done</button>
+                </div>
               </div>
               <ProfileCard persona={persona} />
               <div className="grid gap-4 sm:grid-cols-2">
@@ -588,7 +645,9 @@ export default function Home() {
     <div className="min-h-screen bg-zinc-100 text-zinc-900">
       <header className="flex flex-wrap items-center gap-3 border-b bg-white px-6 py-3 text-sm">
         <span className="text-lg font-bold">One-Switch Voice</span>
-        <span className="text-zinc-500">demo · user: {persona.name}, 58, ALS</span>
+        <span className="text-zinc-500">demo · user: {persona.name}{know.demo && " (sample profile)"}</span>
+        <a className="rounded border px-2 py-1 text-zinc-600 hover:bg-zinc-50" href="/setup">Edit setup</a>
+        <AddKnowledgeQr lanUrl={know.lanUrl ?? null} />
         <label className="ml-4">Talking with{" "}
           <select className="rounded border px-2 py-1" value={partner ?? ""} onChange={(e) => setPartner(e.target.value || null)}>
             <option value="">Unknown</option>
@@ -600,12 +659,12 @@ export default function Home() {
             {TIME_PRESETS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <div className="flex overflow-hidden rounded-full border text-xs">
+        {know.demo && <div className="flex overflow-hidden rounded-full border text-xs">
           {([["day1", "Day 1 (new user)"], ["week", "After 1 week"]] as [History, string][]).map(([h, l]) => (
             <button key={h} onClick={() => switchHistory(h)}
               className={`px-3 py-1 ${history === h ? "bg-amber-500 font-semibold text-white" : "bg-white text-zinc-600 hover:bg-zinc-50"}`}>{l}</button>
           ))}
-        </div>
+        </div>}
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={useLlmPhrasing} onChange={(e) => setUseLlmPhrasing(e.target.checked)} /> AI phrasing
         </label>
@@ -623,14 +682,15 @@ export default function Home() {
       </header>
 
       {helpBanner}
+      {knowledgeToast}
 
-      {toast && (
+      {learnedToast && (
         <div className="fixed bottom-6 left-20 z-20 max-w-md rounded-2xl bg-emerald-700 px-5 py-3 text-white shadow-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-200">Learned</p>
-          <p className="text-lg font-semibold">{toast.label}</p>
+          <p className="text-lg font-semibold">{learnedToast.label}</p>
           <p className="text-sm">
-            Next time ({toast.context}): {pct(toast.before)} → <b>{pct(toast.after)}</b>
-            {toast.becameShortcut && " · now a shortcut at the top!"}
+            Next time ({learnedToast.context}): {pct(learnedToast.before)} → <b>{pct(learnedToast.after)}</b>
+            {learnedToast.becameShortcut && " · now a shortcut at the top!"}
           </p>
         </div>
       )}
@@ -708,7 +768,7 @@ export default function Home() {
 
           {ragDebug && (
             <div className="rounded-2xl bg-white p-4 text-xs shadow">
-              <h3 className="mb-1 text-sm font-semibold">Why these replies (RAG){ragDebug.usedFallback && " · fallback used"}</h3>
+              <h3 className="mb-1 text-sm font-semibold">Why these replies (RAG{ragDebug.engine && `: ${ragDebug.engine === "vector" ? "vector search" : "TF-IDF"}, ${ragDebug.ms} ms`}){ragDebug.usedFallback && " · fallback used"}</h3>
               <p className="font-semibold">Facts</p>
               <ul className="mb-2 list-disc pl-4">{ragDebug.facts.map((f, i) => <li key={i}>{f}</li>)}</ul>
               <p className="font-semibold">Similar past exchanges</p>

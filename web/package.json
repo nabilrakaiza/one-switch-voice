@@ -7,17 +7,23 @@
     "build": "next build",
     "start": "next start",
     "gen-logs": "tsx scripts/gen-logs.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "compare-rag": "tsx scripts/compare-rag.ts",
+    "eval-phrase": "tsx --env-file-if-exists=.env.local scripts/eval-phrase.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@orama/orama": "^3.1.18",
     "mqtt": "^5.16.1",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "tailwindcss": "4.3.3",

@@ -1,7 +1,7 @@
 /**
- * Tiny retrieval: TF-IDF + cosine similarity over two collections
- * (persona facts and past exchanges). No API, no vector DB, instant.
- * Good enough for a few hundred docs. Swap embed() for an embeddings API later if wanted.
+ * Doc building + the TF-IDF fallback retriever (word overlap, instant, no model).
+ * The main retriever is the vector store in vectorStore.ts; this one is used if the
+ * embedding model can't load or is too slow.
  */
 import type { Persona, RagDoc } from "@/contracts";
 import { RAG_TOP_K } from "@/contracts";
@@ -48,6 +48,7 @@ export function buildDocs(
     id: `ex${i}`,
     source: "exchange",
     text: `${e.partner ?? "Someone"}: "${e.partnerSaid}" -> Me: "${e.text}"`,
+    embedText: e.partnerSaid, // match the new question against past questions
   }));
   return [...facts, ...ex];
 }
