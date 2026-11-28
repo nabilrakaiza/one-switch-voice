@@ -8,7 +8,8 @@
     "start": "next start",
     "gen-logs": "tsx scripts/gen-logs.ts",
     "eval": "tsx scripts/eval.ts",
-    "compare-rag": "tsx scripts/compare-rag.ts"
+    "compare-rag": "tsx scripts/compare-rag.ts",
+    "eval-phrase": "tsx --env-file-if-exists=.env.local scripts/eval-phrase.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

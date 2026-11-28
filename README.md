@@ -34,7 +34,7 @@ The predicted shortcut was the right message **67%** of the time. These numbers 
 - One press starts. Options are highlighted one at a time and a second press picks one.
 - The top of the menu shows up to 2 **predicted shortcuts**, ranked by time of day, who they're talking to and what they just asked for.
 - An LLM turns the picked phrase into a natural sentence in the user's own voice, then the app speaks it aloud.
-- A **safety guard** blocks the AI from adding symptoms, body parts or people's names that weren't there. Health and bathroom requests are always spoken exactly as picked.
+- A **safety guard** makes sure the spoken sentence means exactly what was picked. It blocks added symptoms, body parts or other people's names, and catches **meaning drift**: every key word must survive ("iced", "tired", the dish) and at most one new word may appear, so a strong style like "mixes in Hokkien" can't turn "iced coffee" into "iced coffee, no sugar". Anything rejected is spoken as the plain menu sentence. Health and bathroom requests are always spoken exactly as picked. `npm run eval-phrase` checks every menu sentence for 3 different personas.
 
 **Answering someone (receiver mode)**
 - The partner talks (speech-to-text in Chrome) or types.
