@@ -7,7 +7,7 @@ import type { Persona } from "@/contracts";
 import { categoryInfo } from "@/lib/customItems";
 
 const GROUPS: [string, string][] = [
-  ["added", "Added recently"], ["routine", "Daily routine"], ["food", "Food & drink"], ["hobby", "Likes"],
+  ["added", "Added recently"], ["favourite", "Favourites"], ["routine", "Daily routine"], ["food", "Food & drink"], ["hobby", "Likes"],
   ["medical", "Health"], ["family", "Family"], ["life", "Life story"],
 ];
 
