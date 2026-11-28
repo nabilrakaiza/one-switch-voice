@@ -1,7 +1,7 @@
 "use client";
 /**
  * DeviceLink: one place for every input source.
- *   - Keyboard (always on): Space = select, Backspace = back, H = help
+ *   - Keyboard and the on-screen switch: see virtualDevice.ts (Space = the switch, hold works)
  *   - MQTT (Wokwi simulation): topics aac/<deviceId>/events and aac/<deviceId>/cmd
  *   - Web Serial (real board over USB, Chrome/Edge only)
  * The app only ever sees DeviceEvent and sends AppCommand (see contracts.ts).
@@ -14,6 +14,7 @@ export type LinkStatus = { mqtt: "off" | "connecting" | "on"; serial: "off" | "o
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class DeviceLink {
   private handlers = new Set<Handler>();
+  private cmdHandlers = new Set<(c: AppCommand) => void>();
   private statusHandlers = new Set<(s: LinkStatus) => void>();
   private mqttClient: any = null;
   private serialWriter: any = null;
@@ -22,6 +23,8 @@ export class DeviceLink {
   status: LinkStatus = { mqtt: "off", serial: "off", lastHello: null };
 
   onEvent(fn: Handler) { this.handlers.add(fn); return () => this.handlers.delete(fn); }
+  /** Every command the app sends (the on-screen device mirrors them). */
+  onCommand(fn: (c: AppCommand) => void) { this.cmdHandlers.add(fn); return () => this.cmdHandlers.delete(fn); }
   onStatus(fn: (s: LinkStatus) => void) { this.statusHandlers.add(fn); return () => this.statusHandlers.delete(fn); }
 
   private setStatus(p: Partial<LinkStatus>) {
@@ -42,22 +45,10 @@ export class DeviceLink {
   }
 
   send(cmd: AppCommand) {
+    this.cmdHandlers.forEach((h) => h(cmd));
     const line = JSON.stringify(cmd);
     if (this.mqttClient?.connected) this.mqttClient.publish(`aac/${this.deviceId}/cmd`, line);
     if (this.serialWriter) this.serialWriter.write(new TextEncoder().encode(line + "\n")).catch(() => {});
-  }
-
-  /** Returns a cleanup function. */
-  attachKeyboard(): () => void {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
-      if (e.code === "Space") { e.preventDefault(); this.emit({ ev: "select" }); }
-      else if (e.code === "Backspace") { e.preventDefault(); this.emit({ ev: "back" }); }
-      else if (e.key.toLowerCase() === "h") this.emit({ ev: "help" });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }
 
   async connectMqtt(deviceId: string, url = "wss://broker.hivemq.com:8884/mqtt") {

@@ -17,3 +17,8 @@ select {
   padding-right: 2.4rem;
   cursor: pointer;
 }
+
+@keyframes dwell {
+  from { width: 0%; }
+  to { width: 100%; }
+}
