@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "gen-logs": "tsx scripts/gen-logs.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "compare-rag": "tsx scripts/compare-rag.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@orama/orama": "^3.1.18",
     "mqtt": "^5.16.1",
     "next": "16.4.6",
     "react": "19.3.0",
