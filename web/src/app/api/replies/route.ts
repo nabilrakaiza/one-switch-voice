@@ -6,7 +6,7 @@ import { retrieveVector, warmUp } from "@/lib/vectorStore";
 
 const persona = personaJson as Persona;
 const FALLBACK = ["Yes", "No", "Not sure", "Can you repeat that?", "Give me a moment"];
-const VECTOR_TIMEOUT_MS = 2500;
+const VECTOR_TIMEOUT_MS = Number(process.env.RAG_TIMEOUT_MS) || 2500;
 
 warmUp(); // load the embedding model in the background as soon as the route is imported
 
