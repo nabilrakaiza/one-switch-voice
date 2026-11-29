@@ -137,10 +137,17 @@ npm run dev                  # http://localhost:3000 (user screen), /demo (for j
 
 - The first time, you land on **setup**: fill in the person, or click "Load the demo person" (Ahmad, with a week of history). Setup takes you back to the screen you came from.
 - **Space** works like the switch: tap = select, hold 1.5 s = back, hold 4 s = help. You can also click options.
-- On `/demo`, pick who they're talking with and a demo time (07:00, 12:20, ...) to watch the menu adapt.
+- On `/demo`, the scenes set who they're talking with and the time; **Controls** lets you change them by hand.
 - **+ Add knowledge** shows a QR code for `/add`. Phones need to be on the same WiFi (a phone hotspot works).
 - **Edit setup** changes the person later. Each person keeps their own history.
 - `/results` shows the speed comparison chart.
+
+**Run the scripted demo**
+- Open http://localhost:3000/demo in Chrome and click **↺ Reset demo**. It clears everything and opens the setup form, where you click *Load the demo person* (or fill it in).
+- Step through the 7 scenes with the header buttons or the **← →** keys: Setup, Day 1, Family teaches it (a phone changes his favourite snack to banana), It learns (8 steps, then 3, then the first option), One week later (Day 1 vs a week of use, side by side), Someone asks, Help. The dark card on the right says what to do and what to look for.
+- Every scene starts clean on a fixed demo date, so it plays out the same way every time. Refreshing the page restarts the current scene.
+- **User screen ↗** (top right) opens `/`, only what Ahmad's tablet shows, with a Profile & setup screen for carers.
+- Speed: **▲ Faster / ▼ Slower** on the simulated device, or the **↑ ↓** keys.
 
 **Connect the device**
 - **Simulator:** open the circuit in Wokwi (see [`firmware/README.md`](firmware/README.md)), match the `DEVICE_ID`, press play, then click **MQTT** in the app.

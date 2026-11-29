@@ -9,6 +9,12 @@ const VECTOR_TIMEOUT_MS = Number(process.env.RAG_TIMEOUT_MS) || 2500;
 
 warmUp(); // load the embedding model in the background as soon as the route is imported
 
+/** GET /api/replies: no-op ping. The demo's "Reset demo" calls it so the model starts loading before the first question. */
+export function GET() {
+  warmUp();
+  return Response.json({ ok: true });
+}
+
 /** Vector search (local embeddings + Orama), or TF-IDF if the model is missing / slow. */
 async function retrieveBest(query: string, docs: ReturnType<typeof buildDocs>) {
   const t0 = Date.now();
