@@ -950,10 +950,19 @@ export function Talker({ view }: { view: View }) {
                 </a>
               )}
               {sc.partnerLine && (
-                <button className="mt-3 w-full rounded-xl bg-white px-3 py-2 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
-                  disabled={mode !== "idle"} onClick={() => void onPartnerSaid(sc.partnerLine!)}>
-                  💬 {partnerInfo?.name ?? "Partner"} asks: “{sc.partnerLine}”
-                </button>
+                <div className="mt-3 flex flex-col gap-2">
+                  {/* the real way: the partner just speaks (Chrome speech recognition) */}
+                  <button onClick={toggleListening}
+                    className={`w-full rounded-xl px-3 py-2 text-left text-sm font-semibold ${listening ? "bg-emerald-500 text-white" : "bg-white text-zinc-900 hover:bg-zinc-100"}`}>
+                    🎤 {listening ? `Listening… ${partnerInfo?.name ?? "the partner"} can speak now` : "Turn on the mic"}
+                  </button>
+                  {listening && interim && <p className="rounded-lg bg-white/10 px-3 py-1.5 text-sm italic text-zinc-200">“{interim}…”</p>}
+                  {/* fallback if the mic or the internet is not cooperating */}
+                  <button className="w-full rounded-xl bg-white/10 px-3 py-1.5 text-left text-xs text-zinc-300 hover:bg-white/20 disabled:opacity-50"
+                    disabled={mode !== "idle"} onClick={() => void onPartnerSaid(sc.partnerLine!)}>
+                    No mic? Send “{sc.partnerLine}” as {partnerInfo?.name ?? "the partner"}
+                  </button>
+                </div>
               )}
             </div>
           )}

@@ -56,7 +56,7 @@ export const SCENES: Scene[] = [
   {
     id: "reply", title: "Someone asks", history: "week", time: "19.3", partner: "nurul",
     partnerLine: "Pa, how did today go?",
-    cue: "Evening, Nurul visits. Click “Nurul asks” below (or speak into the mic). Pick a reply.",
+    cue: "Evening, Nurul visits. Turn on the mic below and Nurul asks out loud: “Pa, how did today go?” Then pick a reply.",
     expect: "His past answers to “Hi Pa, how was your day?” come first, even though the words are different.",
   },
   {
