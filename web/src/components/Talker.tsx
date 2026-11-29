@@ -14,6 +14,7 @@ import { menuWithItems } from "@/lib/customItems";
 import { fillSlots, findNode, localIso, makeContext, pathTo, shortcutLabel } from "@/lib/menu";
 import { DEMO_DATE, SCENES } from "@/lib/demoScenes";
 import { leafLabel, shortcutText, stepsToSay } from "@/lib/menuLabels";
+import { guessPartnerFromHistory } from "@/lib/partnerGuess";
 import { getDeviceLink, type LinkStatus } from "@/lib/device";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { LETTER_ROWS, addSpace, applyWord, deleteLast, localPredict, personaVocab, splitText, tidySentence } from "@/lib/spell";
@@ -114,12 +115,19 @@ export function Talker({ view }: { view: View }) {
   }, [learnedToast]);
 
   // ---------- settings ----------
-  const [partner, setPartner] = useState<string | null>(null);
-  // keep the partner valid when people are added or removed (default: the first person)
+  const [partner, setPartnerState] = useState<string | null>(null);
+  // Who set the partner: a person (dropdown) or a demo scene wins over guesses; "words" = what the partner said;
+  // "history" = who is usually there at this time. No evidence -> Unknown (null), never a blind guess.
+  const partnerSource = useRef<"manual" | "scene" | "words" | "history" | null>(null);
+  const setPartner = (id: string | null, source: "manual" | "scene" | "words" | "history" | null) => {
+    partnerSource.current = id ? source : null;
+    setPartnerState(id);
+  };
+  // keep the partner valid when people are added or removed
   useEffect(() => {
     if (!know?.persona) return;
     const ids = know.persona.people.map((p) => p.id);
-    setPartner((cur) => (cur && ids.includes(cur) ? cur : ids[0] ?? null));
+    setPartnerState((cur) => (cur && ids.includes(cur) ? cur : null));
   }, [know]);
   const [timePreset, setTimePreset] = useState("real");
   const [scanMs, setScanMs] = useState(1200);
@@ -180,6 +188,14 @@ export function Talker({ view }: { view: View }) {
     return new Date(DEMO_DATE.year, DEMO_DATE.month, DEMO_DATE.day, Math.floor(h), Math.round((h % 1) * 60), 0, 0);
   }, [timePreset]);
   const ctx = useCallback(() => makeContext(now(), partner, prevIntent.current), [now, partner]);
+
+  // Who is usually here now (from history). Only fills an empty or guessed partner, never one a person picked.
+  useEffect(() => {
+    if (!know?.persona || partnerSource.current === "manual" || partnerSource.current === "scene" || partnerSource.current === "words") return;
+    const g = guessPartnerFromHistory(logs, now(), know.persona.people.map((p) => p.id));
+    setPartner(g?.id ?? null, g ? "history" : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [know?.profileId, know?.version, logs, timePreset]);
 
   const cmd = useCallback((c: AppCommand) => link.send(c), [link]);
 
@@ -444,6 +460,13 @@ export function Talker({ view }: { view: View }) {
       const res = await fetch("/api/replies", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json();
       replies = data.replies ?? [];
+      // their words made it clear who is speaking ("Hi Pa" -> his daughter): switch, and say why
+      const sp = data.speaker as { id: string; reason: string } | null | undefined;
+      const spName = sp && persona.people.find((p) => p.id === sp.id)?.name;
+      if (sp && spName && sp.id !== partner) {
+        setPartner(sp.id, "words");
+        setToast(`Talking with ${spName} (they said “${sp.reason}”)`);
+      }
       setRagDebug(data.debug ?? null);
     } catch { replies = ["Yes", "No", "Not sure", "Can you repeat that?", "Give me a moment"].map((t) => ({ text: t })); }
     setMode("reply"); setBusyText("");
@@ -542,7 +565,7 @@ export function Talker({ view }: { view: View }) {
     try { localStorage.setItem("aac-scene", String(idx)); localStorage.setItem("aac-history", s.history); } catch { /* ignore */ }
     setHistory(s.history);
     setTimePreset(s.time);
-    setPartner(s.partner);
+    setPartner(s.partner, "scene");
     localStorage.removeItem(s.history === "day1" ? `${LS_KEY}-day1` : LS_KEY);
     setUserLogs([]);
     prevIntent.current = null;
@@ -623,7 +646,7 @@ export function Talker({ view }: { view: View }) {
   const timeChip = ctxNow ? `${ctxNow.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${makeContext(ctxNow, null, null).timeBucket}` : "";
   const chips = ctxNow ? [
     timeChip,
-    partnerInfo ? `with ${partnerInfo.name}` : "with someone new",
+    partnerInfo ? `with ${partnerInfo.name}` : "with: not sure",
     ...(prevLabel ? [`after: ${prevLabel}`] : []),
   ] : [];
 
@@ -872,7 +895,7 @@ export function Talker({ view }: { view: View }) {
             </summary>
             <div className="absolute right-0 z-40 mt-2 flex w-80 flex-col gap-3 rounded-2xl border bg-white p-4 shadow-xl">
               <label className="flex items-center justify-between gap-2">Talking with
-                <select className="rounded-lg border px-2 py-1" value={partner ?? ""} onChange={(e) => setPartner(e.target.value || null)}>
+                <select className="rounded-lg border px-2 py-1" value={partner ?? ""} onChange={(e) => setPartner(e.target.value || null, "manual")}>
                   <option value="">Unknown</option>
                   {persona.people.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.relation.split(",")[0]})</option>)}
                 </select>

@@ -8,7 +8,9 @@ One-Switch Voice fixes this with an adaptive menu and AI prediction. It learns w
 
 > Built at **What the Hack 2026** (SUTD), Human Intelligence track.
 
-<!-- TODO: demo GIF or video here (press -> menu -> spoken sentence) -->
+[![Watch the demo on YouTube](https://img.youtube.com/vi/oJOvlbH4TZM/hqdefault.jpg)](https://www.youtube.com/watch?v=oJOvlbH4TZM)
+
+▶ **[Watch the demo video](https://www.youtube.com/watch?v=oJOvlbH4TZM)**
 
 ## How fast is it?
 

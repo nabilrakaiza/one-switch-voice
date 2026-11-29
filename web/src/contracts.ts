@@ -204,6 +204,8 @@ export interface RepliesRequest {
 }
 export interface RepliesResponse {
   replies: { text: string }[]; // exactly 5, most likely first, max 12 words each, in the user's voice
+  // Who is speaking, only when their words make it clear ("Hi Pa" -> the daughter). null = no evidence, keep the current partner.
+  speaker?: { id: string; reason: string } | null;
 }
 // Fallback if the LLM fails or takes > 4 s: ["Yes", "No", "Not sure", "Can you repeat that?", "Give me a moment"]
 
