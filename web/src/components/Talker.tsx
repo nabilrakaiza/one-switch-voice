@@ -845,7 +845,7 @@ export function Talker({ view }: { view: View }) {
             <label className="flex items-center gap-1 rounded-full bg-zinc-100 py-1 pl-3 pr-1 text-zinc-600">
               With:
               <select className="rounded-full bg-white px-2 py-0.5 font-semibold text-zinc-900" value={partner ?? ""}
-                onChange={(e) => setPartner(e.target.value || null)} aria-label="Who is talking with him">
+                onChange={(e) => setPartner(e.target.value || null, "manual")} aria-label="Who is talking with him">
                 <option value="">Someone else</option>
                 {persona.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
