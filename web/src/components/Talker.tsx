@@ -537,15 +537,36 @@ export function Talker({ view }: { view: View }) {
     return () => { offE(); offS(); offK(); };
   }, [link, virtual]);
 
-  const toggleListening = () => {
-    if (!recRef.current) {
-      recRef.current = createRecognizer((t) => { setInterim(""); void partnerRef.current(t); }, setInterim);
-      if (!recRef.current) { alert("Speech recognition needs Chrome. Use the text box instead."); return; }
+  /** Mic on/off. quiet = no alert when the browser can't do speech recognition (used for auto-start). */
+  const setMic = (on: boolean, quiet = false) => {
+    if (on && !recRef.current) {
+      recRef.current = createRecognizer((t) => { setInterim(""); void partnerRef.current(t); }, setInterim, "en-US", () => {
+        setListening(false); listeningRef.current = false;
+        setToast("The microphone is blocked. Allow it in Chrome (the icon in the address bar), then unmute.");
+      });
+      if (!recRef.current) { if (!quiet) alert("Speech recognition needs Chrome. Use the text box instead."); return; }
     }
-    const next = !listening;
-    setListening(next); listeningRef.current = next;
-    if (next) recRef.current.start(); else recRef.current.stop();
-    if (mode === "idle") cmd({ cmd: "led", mode: next ? "listening" : "idle" });
+    if (!recRef.current) return;
+    setListening(on); listeningRef.current = on;
+    if (on) recRef.current.start(); else recRef.current.stop();
+    if (modeRef.current === "idle") cmd({ cmd: "led", mode: on ? "listening" : "idle" });
+  };
+  const toggleListening = () => setMic(!listeningRef.current);
+
+  // On the user's own screen the mic is on by default: the partner just talks, and the green
+  // light tells them they're heard. Muting is remembered. The demo screen keeps it manual.
+  const micRef = useRef(setMic);
+  useEffect(() => { micRef.current = setMic; });
+  const micStarted = useRef(false);
+  useEffect(() => {
+    if (view !== "user" || !know?.persona || micStarted.current) return;
+    micStarted.current = true;
+    if (localStorage.getItem("aac-mic-muted") !== "1") micRef.current(true, true);
+  }, [view, know?.persona]);
+  const toggleMute = () => {
+    const on = !listeningRef.current;
+    try { localStorage.setItem("aac-mic-muted", on ? "0" : "1"); } catch { /* ignore */ }
+    setMic(on);
   };
 
   const clearHelp = () => { setHelp(false); cmd({ cmd: "help_clear" }); };
@@ -819,8 +840,20 @@ export function Talker({ view }: { view: View }) {
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-200 font-bold text-amber-900">{persona.name.charAt(0)}</span>
           <span className="text-lg font-bold">{persona.name}</span>
           <div className="ml-auto flex items-center gap-3">
-            {interim && <span className="italic text-zinc-500">{interim}…</span>}
-            {micButton}
+            {interim && <span className="max-w-xs truncate italic text-zinc-500">“{interim}…”</span>}
+            {/* who is with him right now: the partner taps their own name (he doesn't spend switch presses on it) */}
+            <label className="flex items-center gap-1 rounded-full bg-zinc-100 py-1 pl-3 pr-1 text-zinc-600">
+              With:
+              <select className="rounded-full bg-white px-2 py-0.5 font-semibold text-zinc-900" value={partner ?? ""}
+                onChange={(e) => setPartner(e.target.value || null, "manual")} aria-label="Who is talking with him">
+                <option value="">Someone else</option>
+                {persona.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+            <button onClick={toggleMute} title={listening ? "The mic is on: whoever is with him can just talk" : "The mic is muted"}
+              className={`rounded-full px-3 py-1 text-sm font-medium ${listening ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-700"}`}>
+              {listening ? "🎤 Listening · Mute" : "🔇 Muted · Unmute"}
+            </button>
             <button className="rounded-full border px-3 py-1 text-zinc-600 hover:bg-zinc-50" onClick={() => setSetupOpen(true)}>Profile &amp; setup</button>
           </div>
         </header>
@@ -978,10 +1011,19 @@ export function Talker({ view }: { view: View }) {
                 </a>
               )}
               {sc.partnerLine && (
-                <button className="mt-3 w-full rounded-xl bg-white px-3 py-2 text-left text-sm font-semibold text-zinc-900 hover:bg-zinc-100 disabled:opacity-50"
-                  disabled={mode !== "idle"} onClick={() => void onPartnerSaid(sc.partnerLine!)}>
-                  💬 {partnerInfo?.name ?? "Partner"} asks: “{sc.partnerLine}”
-                </button>
+                <div className="mt-3 flex flex-col gap-2">
+                  {/* the real way: the partner just speaks (Chrome speech recognition) */}
+                  <button onClick={toggleListening}
+                    className={`w-full rounded-xl px-3 py-2 text-left text-sm font-semibold ${listening ? "bg-emerald-500 text-white" : "bg-white text-zinc-900 hover:bg-zinc-100"}`}>
+                    🎤 {listening ? `Listening… ${partnerInfo?.name ?? "the partner"} can speak now` : "Turn on the mic"}
+                  </button>
+                  {listening && interim && <p className="rounded-lg bg-white/10 px-3 py-1.5 text-sm italic text-zinc-200">“{interim}…”</p>}
+                  {/* fallback if the mic or the internet is not cooperating */}
+                  <button className="w-full rounded-xl bg-white/10 px-3 py-1.5 text-left text-xs text-zinc-300 hover:bg-white/20 disabled:opacity-50"
+                    disabled={mode !== "idle"} onClick={() => void onPartnerSaid(sc.partnerLine!)}>
+                    No mic? Send “{sc.partnerLine}” as {partnerInfo?.name ?? "the partner"}
+                  </button>
+                </div>
               )}
             </div>
           )}

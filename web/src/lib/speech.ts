@@ -26,6 +26,7 @@ export function createRecognizer(
   onFinal: (text: string) => void,
   onInterim?: (text: string) => void,
   lang = "en-US",
+  onBlocked?: () => void,   // mic permission denied: stops for good instead of restarting forever
 ): Recognizer | null {
   if (typeof window === "undefined") return null;
   const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -48,7 +49,10 @@ export function createRecognizer(
     onInterim?.(interim);
   };
   rec.onend = () => { if (active) { try { rec.start(); } catch { /* already started */ } } };
-  rec.onerror = () => { /* onend will restart */ };
+  rec.onerror = (ev: any) => {
+    if (ev?.error === "not-allowed" || ev?.error === "service-not-allowed") { active = false; onBlocked?.(); }
+    // other errors (no-speech, network...): onend will restart
+  };
 
   return {
     start: () => { active = true; try { rec.start(); } catch { /* already started */ } },
