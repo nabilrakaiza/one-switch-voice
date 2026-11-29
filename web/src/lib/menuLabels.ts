@@ -3,7 +3,7 @@
  * ("Snack · banana" instead of "Snack"), and count how many scan steps a message takes.
  */
 import type { Context, LogEntry, MenuNode, Persona } from "@/contracts";
-import { buildMenuOptions } from "./ranking";
+import { buildMenuOptions, parseMore } from "./ranking";
 import { findNode, pathTo } from "./menu";
 import { slotValue } from "./slots";
 
@@ -28,7 +28,9 @@ export function leafLabel(menu: MenuNode[], persona: Persona, nodeId: string, la
 /** Label for a predicted shortcut: "Eat: banana?" (or "Eat: Snack?" when there is no favourite). */
 export function shortcutText(menu: MenuNode[], persona: Persona, nodeId: string): string {
   const parts = nodeId.split(".");
-  const parent = parts.length > 1 ? findNode(menu, parts.slice(0, -1).join(".")) : undefined;
+  // nearest existing ancestor: "drink.my.milo" -> "Drink" ("drink.my" isn't a menu node)
+  let parent: MenuNode | undefined;
+  for (let i = parts.length - 1; i > 0 && !parent; i--) parent = findNode(menu, parts.slice(0, i).join("."));
   const what = favouriteFor(menu, persona, nodeId) ?? findNode(menu, nodeId)?.label ?? nodeId;
   return parent ? `${parent.label}: ${what}?` : `${what}?`;
 }
@@ -41,8 +43,16 @@ export function stepsToSay(menu: MenuNode[], logs: LogEntry[], ctx: Context, now
   let steps = 0;
   let parent: string | null = null;
   for (const id of pathTo(menu, leaf)) {
-    const opts = buildMenuOptions(menu, parent, logs, ctx, now, { withBack: false });
-    steps += opts.findIndex((o) => o.nodeId === id && o.kind !== "shortcut") + 1;
+    // the item may sit on a "More…" page when a category has more than 8 options: count the hop
+    for (let level: string | null = parent; ;) {
+      const opts = buildMenuOptions(menu, level, logs, ctx, now, { withBack: false });
+      const i = opts.findIndex((o) => o.nodeId === id && o.kind !== "shortcut");
+      if (i >= 0) { steps += i + 1; break; }
+      const more = opts.findIndex((o) => parseMore(o.nodeId ?? null));
+      if (more < 0) return steps; // not reachable from here (shouldn't happen)
+      steps += more + 1;
+      level = opts[more].nodeId!;
+    }
     parent = id;
   }
   return steps;

@@ -532,6 +532,9 @@ export function Talker({ view }: { view: View }) {
 
   /** Start a scene from a clean session: its time, partner and history, nothing said yet. */
   const applyScene = (i: number) => {
+    // Scenes rewrite the time and clear the session history: only ever for the sample profile,
+    // never for a real person (the ← → keys reach this too, not just the stepper buttons).
+    if (!know?.demo) return;
     const idx = Math.max(0, Math.min(SCENES.length - 1, i));
     const s = SCENES[idx];
     if (help) clearHelp();
@@ -550,6 +553,8 @@ export function Talker({ view }: { view: View }) {
 
   /** Start over: no profile (so the app opens the setup form), no history, scene 1, reply model loading. */
   const resetDemo = async () => {
+    // With a real person loaded this erases their profile (knowledge is shared with /), so ask first.
+    if (know && !know.demo && !window.confirm(`This removes ${persona.name}'s profile and starts the demo with the sample profile. Continue?`)) return;
     void fetch("/api/replies", { method: "GET" }).catch(() => {}); // loads the route, which starts loading the embedding model
     for (const k of ["aac-logs-v1", "aac-logs-v1-day1"]) localStorage.removeItem(k);
     try { localStorage.setItem("aac-scene", "0"); } catch { /* ignore */ }
